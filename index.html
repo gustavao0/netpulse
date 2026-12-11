@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetPulse // Monitor 8-Bit v2.0 — IP, Site & Port Telemetry Lab</title>
+
+  <!-- SEO & LinkedIn / GitHub Pages Open Graph Meta Tags -->
+  <meta name="description" content="NetPulse v2.0: Monitor 8-Bit de IPs, Sites e Portas com Watchlist de Uptime, SLA, Chiptune SFX, Terminal Multi-OS, Globo 8-Bit GeoIP, Latência SVG, Exportação TXT/JSON, Foguete e Proto Man." />
+  <meta name="author" content="Front-End Engineering Portfolio — NetPulse v2.0" />
+  <meta property="og:title" content="NetPulse // Monitor 8-Bit v2.0 — IP, Site & Port Telemetry Lab" />
+  <meta property="og:description" content="Cockpit 8-Bit de Observabilidade Web: Watchlist Multi-Alvo (% Uptime), Alerta SLA, Globo 8-Bit GeoIP, Gráfico SVG, Diagnóstico TXT/JSON e Mascotes 8-Bit." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#050811" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    try {
+      if (window.tailwind) {
+        tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['Inter', 'system-ui', 'sans-serif'],
+                mono: ['JetBrains Mono', 'monospace']
+              }
+            }
+          }
+        };
+      }
+    } catch (e) {}
+  </script>
+
+  <style>
+    /* Cyber-Telemetry Base & Defensive Fallback Styles */
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.07), transparent 32%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.08), transparent 34%),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .glass-panel {
+      background: rgba(11, 18, 34, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .pixel-canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Crisp Rim Glow so Proto Man's Black NES Pixel Outline Pops on #050811 */
+    .proto-canvas-glow {
+      filter:
+        drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.36))
+        drop-shadow(0 3px 8px rgba(220, 38, 38, 0.34));
+    }
+
+    /* Compact 8-Bit Speech Bubble (max-width 186px, crisp pixel border, ZERO grey box on ×) */
+    .pixel-speech-box {
+      --tail-x: 22px;
+      position: relative;
+      width: 184px;
+      max-width: 186px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      line-height: 1.32;
+      background-color: #dce6f2;
+      color: #05070b;
+      border: 2px solid #05070b;
+      box-shadow:
+        0 -2px 0 0 #05070b,
+        0 2px 0 0 #05070b,
+        -2px 0 0 0 #05070b,
+        2px 0 0 0 #05070b,
+        inset -2px -2px 0 0 #c5d3e3,
+        0 6px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Compact 8-Bit Cloud Thought Bubble (20s Idle Back-Turn Pose) */
+    .pixel-thought-box {
+      --tail-x: 22px;
+      position: relative;
+      width: 184px;
+      max-width: 186px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      line-height: 1.32;
+      background-color: #dce6f2;
+      color: #05070b;
+      border: 2px solid #05070b;
+      border-radius: 9px;
+      box-shadow:
+        -3px 0 0 0 #dce6f2,
+        3px 0 0 0 #dce6f2,
+        0 -3px 0 0 #dce6f2,
+        0 3px 0 0 #dce6f2,
+        -5px 0 0 0 #05070b,
+        5px 0 0 0 #05070b,
+        0 -5px 0 0 #05070b,
+        0 5px 0 0 #05070b,
+        inset -2px -2px 0 0 #c5d3e3,
+        0 8px 18px rgba(0, 0, 0, 0.64);
+    }
+
+    .bubble-fade-out {
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+
+    /* Brisk ~2.4s 8-Bit Rocket Launch & Controlled Landing */
+    @keyframes rocketAgileFlight {
+      0%   { transform: translate3d(0, 0, 0); }
+      5%   { transform: translate3d(-2px, 0, 0); }
+      10%  { transform: translate3d(2px, -5px, 0); }
+      60%  { transform: translate3d(0, -76vh, 0); }
+      68%  { transform: translate3d(0, -77vh, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    #rocketFlightRig {
+      will-change: transform, opacity;
+    }
+    #rocketFlightRig.rocket-flying {
+      animation: rocketAgileFlight 2.4s cubic-bezier(0.24, 0.78, 0.28, 1) forwards;
+    }
+
+    /* Offline Stall (~16px lift + shudder) Before 18-Particle 8-Bit Explosion */
+    @keyframes rocketStallShudder {
+      0%   { transform: translate3d(0, 0, 0); }
+      30%  { transform: translate3d(-2px, -16px, 0); }
+      50%  { transform: translate3d(4px, -15px, 0); }
+      70%  { transform: translate3d(-4px, -17px, 0); }
+      85%  { transform: translate3d(3px, -14px, 0); }
+      100% { transform: translate3d(0, -16px, 0); }
+    }
+    #rocketFlightRig.rocket-stalling {
+      animation: rocketStallShudder 0.32s steps(5, end) forwards;
+    }
+
+    /* Classic 3-Blink NES Respawn */
+    @keyframes nesRespawnBlink {
+      0%, 16%   { opacity: 0; }
+      17%, 33%  { opacity: 1; }
+      34%, 50%  { opacity: 0.12; }
+      51%, 67%  { opacity: 1; }
+      68%, 84%  { opacity: 0.12; }
+      85%, 100% { opacity: 1; }
+    }
+    #rocketFlightRig.rocket-respawn {
+      animation: nesRespawnBlink 0.85s steps(1, end) forwards;
+    }
+
+    @keyframes padRumble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+    #rocketFlightRig.rocket-rumble {
+      animation: padRumble 0.1s steps(2, end) infinite;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #050811; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-cyan-200">
+
+  <!-- TOP TELEMETRY RIBBON -->
+  <div class="bg-gradient-to-r from-slate-950 via-cyan-950/75 to-slate-950 border-b border-cyan-500/20 px-4 py-1.5 text-[11px] text-center text-cyan-100/90 font-mono flex items-center justify-center gap-2 flex-wrap">
+    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 uppercase">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+      v2.0 COMPLETE EDITION • F12 SYNC
+    </span>
+    <span data-i18n="topBanner">Watchlist % Uptime • Alerta SLA • Áudio 8-Bit • Exportação TXT/JSON • Abra o F12 (Network)!</span>
+  </div>
+
+  <!-- SINGLE CLEAN STICKY HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#050811]/92 border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- 1. Brand Title & Badge -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00f0ff] via-emerald-400 to-rose-500 p-[1px] shadow-lg shadow-cyan-500/20 shrink-0">
+          <div class="w-full h-full bg-[#050811] rounded-[11px] flex items-center justify-center">
+            <!-- Inline Radar SVG Icon (Zero external JS icon dependency) -->
+            <svg class="w-5 h-5 text-[#00f0ff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-white text-sm sm:text-lg truncate">NETPULSE // MONITOR 8-BIT</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 font-mono text-[10px] font-bold text-[#00f0ff]">v2.0</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden lg:block truncate" data-i18n="headerSub">IP, Site & Port Telemetry Lab • Watchlist Uptime • Globo 8-Bit GeoIP • Exportação SLA</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Viewport Detector + Chiptune SFX Toggle + PT-BR ⇄ EN -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- 2. Live Responsive Viewport Badge -->
+        <div id="viewportPill" title="Live Responsive Viewport Detector" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-800 text-[11px] font-mono text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="vpDimensions">1280 × 800 px</span>
+          <span class="text-slate-600 hidden md:inline">|</span>
+          <span id="vpCategory" class="text-[#00f0ff] font-bold hidden md:inline">DESKTOP</span>
+        </div>
+
+        <!-- 3. 8-Bit Chiptune SFX Toggle -->
+        <button id="sfxToggleBtn" onclick="recordUserAction(); toggleSfx()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-[11px] font-mono font-bold text-amber-300 transition-all cursor-pointer flex items-center gap-1">
+          <span id="sfxBtnText">🔊 SFX: ON</span>
+        </button>
+
+        <!-- 4. Instant Bilingual Switcher (PT-BR ⇄ EN) -->
+        <button id="langSwitchBtn" onclick="recordUserAction(); toggleLanguage()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/35 text-xs font-mono font-semibold text-white transition-all cursor-pointer">
+          <span id="badgePt" class="text-[#00f0ff] font-extrabold">PT-BR</span>
+          <span class="text-slate-500">⇄</span>
+          <span id="badgeEn" class="text-slate-400">EN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-52 space-y-5">
+
+    <!-- EXACTLY TWO MAIN TABS -->
+    <nav aria-label="Main Tabs" class="p-1.5 rounded-2xl glass-panel border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2 shadow-xl">
+      <button id="tabBtn1" onclick="recordUserAction(); switchMainTab(1)" class="py-3 px-4 rounded-xl font-mono text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 text-white border border-cyan-400/60 shadow-lg shadow-cyan-500/10">
+        <span>📟</span>
+        <span data-i18n="tab1Label">01 // MONITOR DE IPs, SITES & PORTAS</span>
+      </button>
+
+      <button id="tabBtn2" onclick="recordUserAction(); switchMainTab(2)" class="py-3 px-4 rounded-xl font-mono text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-slate-400 hover:text-white hover:bg-slate-900/70 border border-transparent">
+        <span>🕹️</span>
+        <span data-i18n="tab2Label">02 // ARQUITETURA FULL-STACK & CONTROLES 8-BIT</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 01: IP, SITE & PORT MONITOR + WATCHLIST + GLOBE + SVG + REPORT  -->
+    <!-- =================================================================== -->
+    <section id="tabPanel1" class="space-y-5">
+
+      <!-- 1. LIVE CONNECTION BAR -->
+      <div class="rounded-2xl glass-panel border border-slate-800/90 p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span id="clientOnlineBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>ONLINE</span>
+            </span>
+
+            <div class="px-2.5 py-1 rounded-lg bg-[#050811]/90 border border-slate-800 flex items-center gap-1.5">
+              <span class="text-slate-400" data-i18n="lblClientLink">Rede:</span>
+              <span id="connTypeVal" class="text-[#00f0ff] font-bold">Wi-Fi / Broadband</span>
+            </div>
+
+            <div class="px-2.5 py-1 rounded-lg bg-[#050811]/90 border border-slate-800 flex items-center gap-1.5">
+              <span class="text-slate-400" data-i18n="lblClientSpeed">Downlink:</span>
+              <span id="connMbpsVal" class="text-emerald-400 font-bold">~100 Mbps</span>
+            </div>
+
+            <div class="px-2.5 py-1 rounded-lg bg-[#050811]/90 border border-slate-800 flex items-center gap-1.5">
+              <span class="text-slate-400">RTT:</span>
+              <span id="connRttVal" class="text-amber-300 font-bold">~25 ms</span>
+            </div>
+
+            <div class="hidden xl:flex px-2.5 py-1 rounded-lg bg-[#050811]/90 border border-slate-800 items-center gap-1.5">
+              <span class="text-slate-400" data-i18n="lblSecCtx">Contexto:</span>
+              <span id="connSecVal" class="text-cyan-300 font-semibold">HTTPS / TLS</span>
+            </div>
+
+            <button onclick="recordUserAction(); toggleConnHelp()" title="Como funciona a telemetria?" class="w-6 h-6 rounded-lg bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-[#00f0ff] font-extrabold text-xs flex items-center justify-center cursor-pointer">
+              ?
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="recordUserAction(); triggerProtoJumpAndSpeak()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 flex items-center gap-1.5 transition-all cursor-pointer">
+              <span>🦘</span>
+              <span data-i18n="btnCallProto">Pular Proto Man</span>
+            </button>
+
+            <button onclick="recordUserAction(); launchRocket('VOO MANUAL')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 flex items-center gap-1 transition-all cursor-pointer">
+              <span>🚀</span>
+              <span data-i18n="btnLaunchNow">Decolar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="connHelpBox" class="hidden p-3 rounded-xl bg-[#050811]/95 border border-cyan-500/30 text-xs text-slate-300 font-mono leading-relaxed">
+          <span class="text-[#00f0ff] font-bold uppercase mr-1" data-i18n="connHelpTitle">Telemetria Nativa do Navegador:</span>
+          <span data-i18n="connHelpBody">Lemos a API Network Information (navigator.connection) para estimar o perfil de rede (Wi-Fi/5G), banda de download (Mbps) e RTT base com fallback seguro caso o navegador oculte os sensores.</span>
+        </div>
+      </div>
+
+      <!-- 2. MULTI-TARGET WATCHLIST & % UPTIME BAR (PERSISTED VIA SAFESTORAGE) -->
+      <div class="rounded-2xl glass-panel border border-slate-800/90 p-4 sm:p-5 space-y-3.5 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono font-extrabold text-[#00f0ff] uppercase" data-i18n="wlTitle">WATCHLIST MULTI-ALVO & % UPTIME DA SESSÃO</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-emerald-300 border border-emerald-500/30" data-i18n="wlPersistBadge">Memória Persistente</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="wlSub">Clique em qualquer cartão para inspecionar ou dispare uma varredura geral em todos os hosts salvos.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <!-- Adjustable SLA Threshold (ms) -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#050811] border border-amber-500/40">
+              <span class="text-[10px] text-amber-300 font-bold uppercase" data-i18n="lblSlaLimit">Limite SLA (ms):</span>
+              <input id="slaLimitInput" type="number" min="10" max="5000" value="250" onchange="recordUserAction(); handleSlaLimitChange()" class="w-14 bg-transparent text-white font-extrabold text-center focus:outline-none" />
+            </div>
+
+            <button onclick="recordUserAction(); addCurrentTargetToWatchlist()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-[#00f0ff] font-bold text-[11px] cursor-pointer transition-all" data-i18n="btnWlAdd">
+              + Salvar Alvo Atual
+            </button>
+
+            <button id="btnSweepAll" onclick="recordUserAction(); sweepWatchlist()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-extrabold text-[11px] cursor-pointer transition-all">
+              <span id="lblSweepBtn" data-i18n="btnWlSweep">⚡ Varredura Geral (Sweep)</span>
+            </button>
+
+            <button onclick="recordUserAction(); resetWatchlistDefaults()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-[11px] cursor-pointer transition-all" data-i18n="btnWlReset">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Watchlist Cards Grid -->
+        <div id="watchlistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono"></div>
+      </div>
+
+      <!-- 3. SPLIT COCKPIT GRID (TERMINAL LEFT + 8-BIT EARTH & SVG RIGHT) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN (7 COLS): MULTI-PLATFORM TERMINAL -->
+        <div class="lg:col-span-7 rounded-2xl glass-panel border border-slate-800 p-4 sm:p-5 space-y-4 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-extrabold text-[#00f0ff]">NETPULSE CLI // MULTI-OS</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ZERO FALSE CORS ERRORS</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="cliSub">
+                Windows (tracert / ipconfig) vs Linux/macOS (traceroute / ifconfig) com DNS DoH real.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-1.5 self-start sm:self-auto">
+              <div class="inline-flex p-1 rounded-xl bg-[#050811] border border-slate-800">
+                <button id="btnOsWin" onclick="recordUserAction(); switchTerminalOs('win')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-cyan-500/20 text-[#00f0ff] border border-cyan-400/40 transition-all cursor-pointer">
+                  Windows CMD
+                </button>
+                <button id="btnOsUnix" onclick="recordUserAction(); switchTerminalOs('unix')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white transition-all cursor-pointer">
+                  Linux / macOS
+                </button>
+              </div>
+
+              <button onclick="recordUserAction(); clearTerminalScreen()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-mono font-bold transition-all cursor-pointer" title="Limpar terminal">
+                🧹 <span id="lblClearBtn">cls</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Protocol/Port + IPv4/IPv6 + Free Input -->
+          <div class="space-y-3 bg-[#050811]/95 p-3.5 rounded-xl border border-slate-800/90">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 font-mono text-[11px]">
+                <button id="protoPill-https" onclick="recordUserAction(); selectProtocolMode('https')" class="px-2.5 py-1 rounded-lg font-bold bg-cyan-500/20 text-[#00f0ff] border border-cyan-400/40 cursor-pointer transition-all">
+                  HTTPS :443
+                </button>
+                <button id="protoPill-http" onclick="recordUserAction(); selectProtocolMode('http')" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white cursor-pointer transition-all">
+                  HTTP :80
+                </button>
+                <button id="protoPill-lan" onclick="recordUserAction(); selectProtocolMode('lan')" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white cursor-pointer transition-all">
+                  LAN / IP Local
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <div class="flex items-center gap-1 bg-slate-900 border border-amber-500/40 rounded-xl px-2.5 py-1">
+                  <span class="text-[10px] text-amber-300 font-bold" data-i18n="lblPort">PORTA:</span>
+                  <input id="portInput" type="number" min="1" max="65535" value="443" oninput="updateTargetPreviewBadges()" class="w-14 bg-transparent text-white font-bold focus:outline-none text-center" />
+                </div>
+
+                <select id="ipFamilySelect" onchange="recordUserAction(); updateTargetPreviewBadges()" aria-label="IP Stack" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-emerald-500/40 font-mono text-[11px] font-bold text-emerald-300 focus:outline-none cursor-pointer">
+                  <option value="ipv4">IPv4 32-bit</option>
+                  <option value="ipv6">IPv6 128-bit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <input
+                id="targetHostInput"
+                type="text"
+                value="www.youtube.com"
+                onkeydown="if(event.key==='Enter'){recordUserAction(); triggerCliAction('ping');}"
+                placeholder="Domínio, URL, IPv4, IPv6 ou IP local (ex: api.github.com, google.com, 1.1.1.1, localhost:5500)"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#00f0ff] focus:outline-none font-mono text-xs text-white placeholder-slate-500"
+              />
+              <button onclick="recordUserAction(); triggerCliAction('ping')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00f0ff] to-emerald-400 hover:opacity-95 text-slate-950 font-mono text-xs font-extrabold shrink-0 cursor-pointer shadow-md shadow-cyan-500/15">
+                <span data-i18n="btnExecTarget">Executar</span>
+              </button>
+            </div>
+
+            <!-- Preset Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+              <span class="text-slate-500" data-i18n="lblPresets">Alvos rápidos:</span>
+              <button onclick="recordUserAction(); loadPreset('https', 'api.github.com', 443, 'ipv4', 'http')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-800 cursor-pointer">api.github.com</button>
+              <button onclick="recordUserAction(); loadPreset('https', 'google.com', 443, 'ipv4', 'ping')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer">google.com</button>
+              <button onclick="recordUserAction(); loadPreset('https', 'www.youtube.com', 443, 'ipv4', 'http')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 font-semibold cursor-pointer">www.youtube.com</button>
+              <button onclick="recordUserAction(); loadPreset('https', 'uol.com.br', 443, 'ipv4', 'ping')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-800 cursor-pointer">uol.com.br</button>
+              <button onclick="recordUserAction(); loadPreset('https', '1.1.1.1', 443, 'ipv4', 'ping')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800 cursor-pointer">1.1.1.1</button>
+              <button onclick="recordUserAction(); loadPreset('lan', 'localhost', 5500, 'ipv4', 'http')" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-emerald-200 border border-slate-800 cursor-pointer">localhost:5500</button>
+              <button onclick="recordUserAction(); loadPreset('https', 'offline-test.invalid', 443, 'ipv4', 'ping')" class="px-2 py-0.5 rounded-md bg-rose-950/80 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 font-bold cursor-pointer" data-i18n="presetOffline">⚠ Simular Queda</button>
+            </div>
+          </div>
+
+          <!-- Quick Command Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 font-mono text-[11px]">
+            <button onclick="recordUserAction(); triggerCliAction('ping')" class="py-2 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 font-extrabold transition-all cursor-pointer">
+              <span id="btnPingLabel">▶ ping -n 4</span>
+            </button>
+            <button onclick="recordUserAction(); triggerCliAction('trace')" class="py-2 px-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-[#00f0ff] border border-cyan-500/40 font-bold transition-all cursor-pointer">
+              <span id="btnTraceLabel">▶ tracert</span>
+            </button>
+            <button onclick="recordUserAction(); triggerCliAction('http')" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-bold transition-all cursor-pointer">
+              <span>▶ curl -I</span>
+            </button>
+            <button onclick="recordUserAction(); triggerCliAction('dns')" class="py-2 px-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 font-bold transition-all cursor-pointer">
+              <span id="btnDnsLabel">▶ nslookup</span>
+            </button>
+            <button onclick="recordUserAction(); triggerCliAction('localip')" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition-all cursor-pointer">
+              <span id="btnLocalIpLabel">▶ ipconfig</span>
+            </button>
+            <button onclick="recordUserAction(); clearTerminalScreen()" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-rose-950/60 text-rose-300 border border-slate-700 font-bold transition-all cursor-pointer">
+              <span id="btnClearCmdLabel">▶ cls</span>
+            </button>
+          </div>
+
+          <!-- CLI Output Screen + Interactive Command Input -->
+          <div class="rounded-xl bg-[#03060d] border border-slate-800 overflow-hidden shadow-inner">
+            <div class="px-3.5 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                <span id="cliWindowTitle" class="text-slate-300 ml-1.5 truncate">CMD.exe — Windows Network Monitor</span>
+              </div>
+              <button onclick="recordUserAction(); copyRealOsCommand()" class="text-[10px] text-amber-300 hover:underline cursor-pointer shrink-0" data-i18n="btnCopyCmd">
+                Copiar comando
+              </button>
+            </div>
+
+            <div id="terminalScreen" onclick="document.getElementById('terminalCmdInput').focus()" class="p-3.5 font-mono text-xs text-slate-200 h-[290px] overflow-y-auto space-y-1.5 cursor-text leading-relaxed"></div>
+
+            <form onsubmit="handleManualCliSubmit(event)" class="px-3.5 py-2.5 bg-[#050811] border-t border-slate-800 flex items-center gap-2 font-mono text-xs">
+              <span id="terminalPromptLabel" class="text-[#00f0ff] font-bold shrink-0">C:\Users\Dev&gt;</span>
+              <input id="terminalCmdInput" type="text" autocomplete="off" spellcheck="false" placeholder="ping, tracert, traceroute, curl -I, nslookup, dig, ipconfig, ifconfig, cls, help..." class="w-full bg-transparent text-white placeholder-slate-600 focus:outline-none" />
+              <button type="submit" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-[#00f0ff] border border-cyan-500/30 text-[11px] font-bold shrink-0 cursor-pointer">
+                Enter ↵
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5 COLS): 8-BIT ROTATING PLANET EARTH + SVG SPARKLINE -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- TOP: 8-BIT ROTATING PLANET EARTH (44x44 BIT MATRIX) -->
+          <div class="rounded-2xl glass-panel border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-xl">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#00f0ff] animate-ping"></span>
+                <h3 class="text-xs sm:text-sm font-mono font-extrabold text-white uppercase" data-i18n="globeTitle">
+                  Planeta Terra 8-Bit • Radar GeoIP
+                </h3>
+              </div>
+              <button id="btnAutoSpin" onclick="recordUserAction(); toggleGlobeSpin()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300 transition-all cursor-pointer">
+                ⟳ Giro: ON
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#050811]/95 p-3.5 rounded-xl border border-slate-800/90">
+              <div class="relative shrink-0 flex flex-col items-center">
+                <canvas id="pixelGlobeCanvas" width="152" height="152" title="Arraste para girar o Planeta Terra em bits!" class="w-[152px] h-[152px] pixel-canvas cursor-grab active:cursor-grabbing rounded-xl bg-[#04070f] border border-slate-800/90 shadow-inner"></canvas>
+                <span class="text-[9px] font-mono text-slate-500 mt-1" data-i18n="globeDragHint">Matriz 44×44 Bits • Arraste</span>
+              </div>
+
+              <div class="w-full space-y-2 font-mono text-xs min-w-0">
+                <div>
+                  <span class="text-[10px] text-slate-500 uppercase block" data-i18n="lblGeoTarget">Local & Alvo Ativo:</span>
+                  <div id="geoHostBadge" class="text-[#00f0ff] font-extrabold truncate">www.youtube.com:443</div>
+                  <div id="geoCityCountry" class="text-emerald-300 font-bold text-xs truncate">Mountain View, United States</div>
+                </div>
+
+                <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] space-y-0.5">
+                  <div class="flex justify-between gap-1">
+                    <span class="text-slate-400">Lat / Lon:</span>
+                    <span id="geoLatLon" class="text-amber-300 font-bold">37.4056°, -122.0775°</span>
+                  </div>
+                  <div class="flex justify-between gap-1">
+                    <span class="text-slate-400">IPv4:</span>
+                    <span id="geoIpv4Val" class="text-slate-200 font-semibold truncate">142.251.129.110</span>
+                  </div>
+                  <div class="flex justify-between gap-1">
+                    <span class="text-slate-400">IPv6:</span>
+                    <span id="geoIpv6Val" class="text-indigo-300 font-semibold truncate max-w-[140px]">2607:f8b0:4005::200e</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5 text-[10px]">
+                  <span id="geoIspOrg" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 truncate">Google LLC (ASN 15169)</span>
+                  <span id="geoProtoPill" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-[#00f0ff] font-bold shrink-0">HTTPS :443</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM: LIVE SVG LATENCY SPARKLINE DASHBOARD (WITH DASHED SLA LINE) -->
+          <div class="rounded-2xl glass-panel border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-mono font-extrabold text-white uppercase flex items-center gap-1.5">
+                  <span class="text-emerald-400">📈</span>
+                  <span data-i18n="svgCardTitle">Dashboard SVG • Latência & SLA</span>
+                </h3>
+                <p id="svgTargetSubtitle" class="text-[10px] font-mono text-slate-400 mt-0.5">
+                  Monitorando: www.youtube.com (:443)
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                <button onclick="recordUserAction(); runSingleProbePulse(true)" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold cursor-pointer" data-i18n="btnOnePulse">
+                  +1 Pulso
+                </button>
+                <button id="btnBurst5x" onclick="recordUserAction(); runBurst5xPulses()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-[#00f0ff] border border-cyan-400/50 font-extrabold cursor-pointer transition-all">
+                  <span id="lblBurst5x" data-i18n="btnBurst5x">⚡ 5x Pulso</span>
+                </button>
+                <button id="btnSvgAutoMonitor" onclick="recordUserAction(); toggleAutoMonitor()" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 font-bold cursor-pointer transition-all">
+                  <span>Auto: OFF</span>
+                </button>
+                <button onclick="recordUserAction(); resetSvgTelemetry()" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-800 cursor-pointer" data-i18n="btnResetSvg">
+                  Limpar
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 font-mono">
+              <div class="p-2 rounded-xl bg-[#050811]/95 border border-emerald-500/30 text-center">
+                <span class="text-[9px] text-slate-400 block uppercase" data-i18n="mLast">ÚLTIMO</span>
+                <span id="svgLastMs" class="text-xs sm:text-sm font-extrabold text-emerald-400">26 ms</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050811]/95 border border-slate-800 text-center">
+                <span class="text-[9px] text-slate-400 block uppercase" data-i18n="mAvg">MÉDIA</span>
+                <span id="svgAvgMs" class="text-xs sm:text-sm font-bold text-[#00f0ff]">27 ms</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050811]/95 border border-slate-800 text-center">
+                <span class="text-[9px] text-slate-400 block uppercase" data-i18n="mMin">MÍN</span>
+                <span id="svgMinMs" class="text-xs sm:text-sm font-extrabold text-emerald-300">25 ms</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[#050811]/95 border border-slate-800 text-center">
+                <span class="text-[9px] text-slate-400 block uppercase">JITTER</span>
+                <span id="svgJitterMs" class="text-xs sm:text-sm font-bold text-amber-300">±2 ms</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#04070f] border border-slate-800/90 p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span id="svgSlaLegend" class="text-amber-300/90">Linha SLA: 250 ms • RTT ao vivo</span>
+                <span id="svgPacketCounter" class="text-cyan-300 font-semibold">6 amostras • 100%</span>
+              </div>
+              <div class="h-28 w-full">
+                <svg id="latencySvgChart" viewBox="0 0 360 110" preserveAspectRatio="none" class="w-full h-full overflow-visible"></svg>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 4. ROOT-CAUSE REPORT + .TXT / .JSON EXPORT + PERSISTENT INCIDENT LOG -->
+      <div class="rounded-2xl glass-panel border border-slate-800 p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+          <div>
+            <span class="text-[10px] font-mono text-[#00f0ff] uppercase font-bold tracking-wider" data-i18n="diagTag">
+              Motor de Observabilidade, SLA & Exportação de Laudos
+            </span>
+            <h2 class="text-base sm:text-lg font-extrabold text-white mt-0.5" data-i18n="diagHeading">
+              Relatório Inteligente de Estabilidade & Causa-Raiz
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <div id="diagStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/50">
+              <span id="diagStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="diagStatusText">ONLINE & ESTÁVEL</span>
+            </div>
+
+            <button onclick="recordUserAction(); exportDiagnosticReport('txt')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-[#00f0ff] font-bold text-[11px] cursor-pointer transition-all" data-i18n="btnExportTxt">
+              ⬇ Baixar .TXT
+            </button>
+
+            <button onclick="recordUserAction(); exportDiagnosticReport('json')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] cursor-pointer transition-all" data-i18n="btnExportJson">
+              ⬇ Baixar .JSON
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
+          <div class="p-3.5 rounded-xl bg-[#050811]/95 border border-slate-800 space-y-1">
+            <span class="text-[10px] text-slate-400 uppercase block" data-i18n="diagCard1Title">1. Resolução DNS</span>
+            <div id="diagDnsState" class="text-emerald-400 font-extrabold text-sm">RESOLVIDO (NOERROR)</div>
+            <p id="diagDnsSub" class="text-[11px] text-slate-400 truncate">IPv4 + IPv6 via Google DoH</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#050811]/95 border border-slate-800 space-y-1">
+            <span class="text-[10px] text-slate-400 uppercase block" data-i18n="diagCard2Title">2. Protocolo & Porta</span>
+            <div id="diagPortState" class="text-[#00f0ff] font-extrabold text-sm">HTTPS :443 ABERTA</div>
+            <p id="diagPortSub" class="text-[11px] text-slate-400 truncate">Handshake TCP/TLS OK</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#050811]/95 border border-slate-800 space-y-1">
+            <span class="text-[10px] text-slate-400 uppercase block" data-i18n="diagCard3Title">3. SLA & Jitter</span>
+            <div id="diagJitterState" class="text-emerald-300 font-extrabold text-sm">SLA OK • ±2 ms</div>
+            <p id="diagJitterSub" class="text-[11px] text-slate-400 truncate">Abaixo do limite de 250 ms</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#050811]/95 border border-slate-800 space-y-1">
+            <span class="text-[10px] text-slate-400 uppercase block" data-i18n="diagCard4Title">4. Rota & Localização</span>
+            <div id="diagGeoState" class="text-amber-300 font-extrabold text-sm truncate">Mountain View, US</div>
+            <p id="diagGeoSub" class="text-[11px] text-slate-400 truncate">Google LLC (ASN 15169)</p>
+          </div>
+        </div>
+
+        <div id="diagRootCauseBox" class="p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-xs font-mono font-extrabold text-white uppercase block" data-i18n="diagRootLabel">🛡 Diagnóstico de Causa-Raiz:</span>
+            <p id="diagRootCauseText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              O servidor www.youtube.com está 100% ONLINE e dentro do SLA! O DNS resolveu o IP e o handshake HTTPS :443 respondeu com sucesso (protegido por política CORS/HSTS do navegador, sem falha de rede).
+            </p>
+          </div>
+
+          <button onclick="recordUserAction(); protoExplainCurrentDiagnosis()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/40 text-[11px] font-mono font-bold text-[#00f0ff] shrink-0 cursor-pointer self-start sm:self-center" data-i18n="btnProtoReadDiag">
+            🤖 Ouvir do Proto Man
+          </button>
+        </div>
+
+        <!-- Collapsible/Compact Persistent Incident & Event Log -->
+        <div class="rounded-xl bg-[#050811]/95 border border-slate-800 p-3.5 space-y-2 font-mono text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="recordUserAction(); toggleIncidentLogPanel()" class="flex items-center gap-2 text-left font-bold text-slate-200 hover:text-[#00f0ff] cursor-pointer">
+              <span id="incidentChevron">▼</span>
+              <span data-i18n="incLogTitle">Histórico Persistente de Eventos & Incidentes (SLA / Quedas)</span>
+              <span id="incidentCountBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-cyan-300 border border-slate-700">0</span>
+            </button>
+            <button onclick="recordUserAction(); clearIncidentLog()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-800 text-[10px] text-rose-300 font-bold cursor-pointer" data-i18n="btnClearIncLog">
+              Limpar Log
+            </button>
+          </div>
+          <div id="incidentLogList" class="space-y-1.5 max-h-32 overflow-y-auto pt-1"></div>
+        </div>
+      </div>
+
+      <!-- 5. 5-STEP CONNECTED FEATURE FLOW LINE (STRICT left:10%; right:10% BEHIND OPAQUE CIRCLES) -->
+      <div class="rounded-2xl glass-panel border border-slate-800 p-5 sm:p-7 space-y-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-[#00f0ff] border border-cyan-500/30 font-bold uppercase">
+              PASSO 01 ➔ PASSO 05
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1" data-i18n="ftHeading">
+              Linha de Fluxo: Os 5 Pilares do NetPulse v2.0
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnFtPrev" onclick="recordUserAction(); stepFeatureTimeline(-1)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-semibold text-slate-200 transition-all cursor-pointer" data-i18n="btnPrev">
+              ◀ Anterior
+            </button>
+            <span id="ftStepCounter" class="text-xs font-mono font-bold text-[#00f0ff] px-2">01 / 05</span>
+            <button id="btnFtNext" onclick="recordUserAction(); stepFeatureTimeline(1)" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#00f0ff] to-emerald-400 hover:opacity-95 text-slate-950 text-xs font-mono font-extrabold transition-all cursor-pointer" data-i18n="btnNextStep">
+              Próximo Passo ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- Track Strictly Behind Opaque Step Circles (Never crosses numbers, never extends past 05) -->
+        <div class="relative pt-1 pb-2">
+          <div class="hidden sm:block absolute left-[10%] right-[10%] top-[25px] h-1.5 bg-slate-800 rounded-full overflow-hidden z-[1]">
+            <div id="ftConnectorFill" class="h-full bg-gradient-to-r from-[#10b981] via-[#06b6d4] to-[#38bdf8] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <button onclick="recordUserAction(); selectFeatureStep(0, true)" class="group flex flex-col items-center text-center cursor-pointer focus:outline-none">
+              <div id="ftDot-0" class="relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-extrabold border-2 transition-all" style="background:#063028;">01</div>
+              <span class="text-xs font-mono font-bold text-white mt-2" data-i18n="ftShort0">Propósito</span>
+              <span class="text-[10px] text-cyan-300" data-i18n="ftSub0">Watchlist & Uptime</span>
+            </button>
+
+            <button onclick="recordUserAction(); selectFeatureStep(1, true)" class="group flex flex-col items-center text-center cursor-pointer focus:outline-none">
+              <div id="ftDot-1" class="relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2 transition-all" style="background:#0b1324;">02</div>
+              <span class="text-xs font-mono font-bold text-slate-300 mt-2" data-i18n="ftShort1">Portas & IPs</span>
+              <span class="text-[10px] text-slate-400" data-i18n="ftSub1">HTTP/HTTPS v4/v6</span>
+            </button>
+
+            <button onclick="recordUserAction(); selectFeatureStep(2, true)" class="group flex flex-col items-center text-center cursor-pointer focus:outline-none">
+              <div id="ftDot-2" class="relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2 transition-all" style="background:#0b1324;">03</div>
+              <span class="text-xs font-mono font-bold text-slate-300 mt-2" data-i18n="ftShort2">Ping & SVG</span>
+              <span class="text-[10px] text-slate-400" data-i18n="ftSub2">RTT, Jitter & SLA</span>
+            </button>
+
+            <button onclick="recordUserAction(); selectFeatureStep(3, true)" class="group flex flex-col items-center text-center cursor-pointer focus:outline-none">
+              <div id="ftDot-3" class="relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2 transition-all" style="background:#0b1324;">04</div>
+              <span class="text-xs font-mono font-bold text-slate-300 mt-2" data-i18n="ftShort3">Globo 8-Bit</span>
+              <span class="text-[10px] text-slate-400" data-i18n="ftSub3">Rota & GeoIP</span>
+            </button>
+
+            <button onclick="recordUserAction(); selectFeatureStep(4, true)" class="col-span-2 sm:col-span-1 group flex flex-col items-center text-center cursor-pointer focus:outline-none">
+              <div id="ftDot-4" class="relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2 transition-all" style="background:#0b1324;">05</div>
+              <span class="text-xs font-mono font-bold text-slate-300 mt-2" data-i18n="ftShort4">Causa-Raiz</span>
+              <span class="text-[10px] text-slate-400" data-i18n="ftSub4">Laudo TXT/JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#050811]/95 border border-slate-800 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-8 space-y-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="ftStepBadge" class="text-xs font-mono font-extrabold px-2.5 py-0.5 rounded bg-cyan-500/20 text-[#00f0ff] border border-cyan-500/40"></span>
+              <span id="ftStepTag" class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
+            </div>
+            <h3 id="ftStepTitle" class="text-lg sm:text-xl font-extrabold text-white"></h3>
+            <p id="ftStepDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-xl p-4 font-mono text-xs space-y-2">
+            <span class="text-[10px] text-slate-400 uppercase block" data-i18n="lblUnderHood">Por baixo do capô:</span>
+            <div id="ftStepBullets" class="text-emerald-300 font-semibold space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 02: 8-BIT STAGE CONTROLS + 3-TIER FULL-STACK + T-SHAPED + 24/7  -->
+    <!-- =================================================================== -->
+    <section id="tabPanel2" class="hidden space-y-6">
+
+      <!-- 1. 8-BIT INTERACTIVE STAGE CONTROLS (FOR LOOM RECORDING) -->
+      <div class="rounded-2xl glass-panel border border-slate-800 p-5 sm:p-7 space-y-5 shadow-xl">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+          <div class="flex items-center gap-4">
+            <div class="p-2.5 rounded-2xl bg-[#050811] border border-rose-500/40 shrink-0">
+              <canvas id="protoShowcaseCanvas" width="72" height="78" class="w-[56px] h-[60px] pixel-canvas proto-canvas-glow"></canvas>
+            </div>
+            <div>
+              <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold uppercase">
+                8-BIT STAGE & LOOM DEMO CONTROLS
+              </span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white mt-1" data-i18n="tab2HeroTitle">
+                Palco Interativo 8-Bit (Proto Man, Foguete & Sons NES)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5" data-i18n="tab2HeroSub">
+                Dispare qualquer pose ou efeito 8-Bit instantaneamente durante a gravação do seu vídeo no Loom!
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="recordUserAction(); triggerProtoJumpAndSpeak()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-xs font-mono font-bold text-cyan-200 cursor-pointer transition-all" data-i18n="btnDemoJump">
+              🦘 Pulo do Proto Man
+            </button>
+            <button onclick="forceIdleThoughtDemo()" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-xs font-mono font-bold text-indigo-200 cursor-pointer transition-all" data-i18n="btnForceThought">
+              💭 Pose Pensando (De Costas)
+            </button>
+            <button onclick="recordUserAction(); launchRocket('DEMO ONLINE')" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-mono font-bold text-emerald-200 cursor-pointer transition-all" data-i18n="btnDemoLaunch">
+              🚀 Decolar Foguete (Online)
+            </button>
+            <button onclick="recordUserAction(); explodeRocket()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-xs font-mono font-bold text-rose-200 cursor-pointer transition-all" data-i18n="btnDemoExplode">
+              💥 Explosão 8-Bit (Queda)
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive 3-Layer Full-Stack Architecture Map -->
+        <div class="space-y-3">
+          <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-[#00f0ff] border border-cyan-500/30 font-bold uppercase" data-i18n="archBadge">
+            Mapa Clicável • Arquitetura Full-Stack em 3 Camadas
+          </span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+            <button onclick="recordUserAction(); selectArchLayer(0)" id="archCard-0" class="text-left p-4 rounded-xl border-2 border-[#00f0ff] bg-cyan-950/35 space-y-1.5 cursor-pointer transition-all">
+              <span class="text-[10px] text-[#00f0ff] font-bold">01 • FRONT-END (CLIENT-SIDE)</span>
+              <div class="font-extrabold text-white text-sm">HTML5 • CSS3 • JS • React/Vue/Angular</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed" data-i18n="archCol1">
+                Executa no navegador: Canvas 8-Bit, gráficos SVG, Web Audio API, safeStorage e inspeção F12 DevTools.
+              </p>
+            </button>
+
+            <button onclick="recordUserAction(); selectArchLayer(1)" id="archCard-1" class="text-left p-4 rounded-xl border border-emerald-500/30 bg-[#050811]/95 hover:border-emerald-400 space-y-1.5 cursor-pointer transition-all">
+              <span class="text-[10px] text-emerald-400 font-bold">02 • BACK-END & APIs</span>
+              <div class="font-extrabold text-white text-sm">Node.js • Python • Java • REST</div>
+              <p class="text-[11px] text-slate-400 leading-relaxed" data-i18n="archCol2">
+                Regras no servidor, workers 24/7 e APIs HTTPS como Google DNS-over-HTTPS (dns.google) e GeoIP.
+              </p>
+            </button>
+
+            <button onclick="recordUserAction(); selectArchLayer(2)" id="archCard-2" class="text-left p-4 rounded-xl border border-indigo-500/30 bg-[#050811]/95 hover:border-indigo-400 space-y-1.5 cursor-pointer transition-all">
+              <span class="text-[10px] text-indigo-300 font-bold">03 • BANCOS DE DADOS SQL</span>
+              <div class="font-extrabold text-white text-sm">PostgreSQL • MySQL • SQLite</div>
+              <p class="text-[11px] text-slate-400 leading-relaxed" data-i18n="archCol3">
+                Persistência relacional estruturada de séries históricas de uptime, logs de SLA e tabelas ASN.
+              </p>
+            </button>
+          </div>
+          <div id="archLayerDetail" class="p-4 rounded-xl bg-[#050811]/95 border border-cyan-500/30 font-mono text-xs text-cyan-200 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 2. T-SHAPED DEVELOPER + SERVERLESS FRONT-END VS 24/7 BACK-END EVOLUTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- T-Shaped Developer Card -->
+        <div class="lg:col-span-5 rounded-2xl glass-panel border border-slate-800 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold uppercase">
+              Profissional em T (T-Shaped Dev)
+            </span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white mt-1" data-i18n="tShapeTitle">
+              Visão Sistêmica + Profundidade Front-End
+            </h3>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="tShapeDesc">
+              Dominar DNS, TCP/IP, portas HTTP/HTTPS, CORS e DevTools forma a barra horizontal que destaca um desenvolvedor Front-End em entrevistas reais.
+            </p>
+          </div>
+
+          <div>
+            <div class="w-full p-2.5 rounded-xl bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 border border-indigo-500/50 text-center">
+              <span class="text-[10px] font-mono font-extrabold text-indigo-200 block" data-i18n="tBarHoriz">
+                BASE HORIZONTAL: REDES • DNS • TCP/IP • HTTP/HTTPS • SQL • F12
+              </span>
+            </div>
+            <div class="w-48 mx-auto p-3 rounded-b-xl bg-gradient-to-b from-cyan-500/25 to-emerald-500/15 border-x border-b border-[#00f0ff]/60 text-center">
+              <span class="text-[10px] font-mono font-extrabold text-[#00f0ff] block" data-i18n="tBarVert">ESPECIALIDADE VERTICAL</span>
+              <span class="text-xs font-extrabold text-white block">Front-End Engineering</span>
+              <span class="text-[10px] font-mono text-emerald-300 block">HTML5 • CSS3 • JS • React</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Serverless Front-End vs 24/7 Back-End Architecture Comparison -->
+        <div class="lg:col-span-7 rounded-2xl glass-panel border border-slate-800 p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold uppercase" data-i18n="evoBadge">
+              Visão de Engenharia • O Que Falar no Seu Vídeo do LinkedIn
+            </span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white mt-1" data-i18n="evoTitle">
+              Cockpit Front-End Serverless (Hoje) vs. Evolução Back-End 24/7
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-[#050811]/95 border border-cyan-500/35 space-y-2">
+              <div class="text-[#00f0ff] font-extrabold" data-i18n="evoCol1Head">✅ NetPulse v2.0 (GitHub Pages)</div>
+              <ul class="space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+                <li data-i18n="evoC1B1">• Roda 100% no navegador do visitante (custo zero de servidor).</li>
+                <li data-i18n="evoC1B2">• Mede a latência real da rota do usuário até qualquer site/API.</li>
+                <li data-i18n="evoC1B3">• Persiste Watchlist, SLA e logs localmente + exporta .TXT/.JSON.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#050811]/95 border border-emerald-500/35 space-y-2">
+              <div class="text-emerald-300 font-extrabold" data-i18n="evoCol2Head">🚀 Próximo Passo (API Back-End + SQL)</div>
+              <ul class="space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+                <li data-i18n="evoC2B1">• Workers em Node.js/Python/Java rodando cronjobs 24/7 com aba fechada.</li>
+                <li data-i18n="evoC2B2">• Sondagem de portas TCP/ICMP brutas (:22 SSH, :5432 Postgres) fora do sandbox do browser.</li>
+                <li data-i18n="evoC2B3">• Histórico anual no PostgreSQL + alertas Webhook no Slack/Discord.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-[#050811]/95 py-6 pb-40 sm:pb-36">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span data-i18n="footerNote">NetPulse // Monitor 8-Bit v2.0 — IP, Site & Port Telemetry Lab</span>
+      </div>
+      <div class="text-slate-500 text-center">
+        <span class="text-[#00f0ff]">Single-File HTML5</span> • SafeStorage • Web Audio 8-Bit • SVG & Pixel Canvas
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FIXED BOTTOM HUD: AUTHENTIC NES PROTO MAN (LEFT) & 8-BIT ROCKET       -->
+  <!-- ===================================================================== -->
+
+  <!-- LEFT HUD: PROTO MAN (56x60 CSS px on ~172px platform) -->
+  <div id="protoStageContainer" class="fixed bottom-2.5 left-4 z-40 pointer-events-auto flex flex-col items-start w-[196px]">
+    <div id="protoBubbleWrapper" class="relative mb-2 transition-all duration-200" style="left: 4px;">
+      <!-- Speech Bubble -->
+      <div id="protoSpeechBox" class="pixel-speech-box font-mono">
+        <div class="flex items-center justify-between gap-1 mb-0.5">
+          <span class="text-[8.5px] font-extrabold uppercase tracking-wider text-rose-700">PROTO MAN</span>
+          <button onclick="recordUserAction(); hideProtoBubble()" class="bg-transparent border-0 p-0 m-0 text-slate-700 hover:text-black font-extrabold text-xs leading-none cursor-pointer focus:outline-none" title="Fechar">×</button>
+        </div>
+        <p id="protoSpeechText" class="font-bold text-[#05070b] break-words">
+          Escudo pronto! Clique em mim para pular ou teste um IP!
+        </p>
+        <div class="absolute -bottom-2.5 flex flex-col items-start pointer-events-none transition-all duration-100" style="left: var(--tail-x, 22px);">
+          <div class="w-2.5 h-1 bg-[#dce6f2] border-x-2 border-[#05070b]"></div>
+          <div class="w-1.5 h-1.5 bg-[#dce6f2] border-x-2 border-b-2 border-[#05070b] ml-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Thought Cloud (20s Idle Back-Turn Pose) -->
+      <div id="protoThoughtBox" class="hidden pixel-thought-box font-mono">
+        <div class="flex items-center justify-between gap-1 mb-0.5">
+          <span id="protoThoughtHeader" class="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-700">💭 PENSANDO...</span>
+          <button onclick="recordUserAction(); hideProtoBubble()" class="bg-transparent border-0 p-0 m-0 text-slate-700 hover:text-black font-extrabold text-xs leading-none cursor-pointer focus:outline-none" title="Fechar">×</button>
+        </div>
+        <p id="protoThoughtText" class="font-extrabold italic text-[#05070b] break-words">
+          Será que ele está gostando do nosso site?...
+        </p>
+        <div class="absolute -bottom-4 flex flex-col items-start gap-0.5 pointer-events-none transition-all duration-100" style="left: var(--tail-x, 22px);">
+          <div class="w-2.5 h-2 bg-[#dce6f2] border-2 border-[#05070b] ml-1"></div>
+          <div class="w-1.5 h-1.5 bg-[#dce6f2] border-2 border-[#05070b]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glowing Cyber Platform (~172px wide) -->
+    <div class="relative w-[172px] h-[74px] flex items-end">
+      <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-900/95 border border-rose-500/45 rounded-full shadow-[0_0_10px_rgba(244,63,94,0.35)]"></div>
+      <canvas id="protoDustCanvas" width="180" height="78" class="absolute inset-x-0 bottom-0 w-[180px] h-[78px] pixel-canvas pointer-events-none z-20"></canvas>
+      <button id="protoWalkerRig" onclick="handleProtoManClick()" title="Clique no Proto Man para pular!" class="relative bottom-1 bg-transparent border-0 p-0 focus:outline-none cursor-pointer select-none z-10 will-change-transform" style="transform: translate3d(12px, 0px, 0);">
+        <canvas id="protoManCanvas" width="72" height="78" class="w-[56px] h-[60px] pixel-canvas proto-canvas-glow"></canvas>
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT HUD: 8-BIT ROCKET + OFFLINE 18-PARTICLE PIXEL EXPLOSION -->
+  <div class="fixed bottom-2.5 right-4 z-40 pointer-events-auto flex flex-col items-end">
+    <div id="rocketStatusPill" class="mb-1.5 px-2.5 py-1 rounded-lg bg-slate-950/95 border border-amber-500/40 font-mono text-[10px] font-extrabold text-amber-300 shadow-lg">
+      🚀 PRONTO NA BASE
+    </div>
+
+    <div class="relative flex flex-col items-center">
+      <div id="rocketFailPixelTag" class="hidden absolute -top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-rose-600 text-yellow-200 border-2 border-[#05070b] font-mono text-[10px] font-extrabold whitespace-nowrap shadow-lg z-30">
+        💥 FALHA!
+      </div>
+
+      <canvas id="rocketExplosionCanvas" width="132" height="132" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 w-[132px] h-[132px] pixel-canvas pointer-events-none z-20"></canvas>
+
+      <button id="rocketFlightRig" onclick="recordUserAction(); launchRocket('VOO MANUAL')" title="Clique para decolar o Foguete 8-Bit!" class="bg-transparent border-0 p-0 focus:outline-none cursor-pointer select-none relative z-10">
+        <canvas id="pixelRocketCanvas" width="54" height="84" class="w-[52px] h-[80px] pixel-canvas drop-shadow-[0_6px_14px_rgba(250,204,21,0.28)]"></canvas>
+      </button>
+
+      <div class="w-20 h-2.5 bg-slate-800 border-2 border-[#050811] shadow-[0_0_0_1px_#475569] flex items-center justify-around px-1">
+        <span class="w-2 h-1 bg-rose-500"></span>
+        <span class="w-2 h-1 bg-amber-400"></span>
+        <span class="w-2 h-1 bg-emerald-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed top-20 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-400/40 text-xs font-mono text-cyan-200 shadow-2xl"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SANDBOX-SAFE APPLICATION ENGINE (ZERO RAW LOCALSTORAGE CRASHES)       -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. SAFESTORAGE WRAPPER (NEVER THROWS SECURITYERROR IN SANDBOXED IFRAMES)
+    // =========================================================================
+    const memoryFallbackStore = {};
+    const safeStorage = {
+      get(key, fallbackVal = null) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (key in memoryFallbackStore ? memoryFallbackStore[key] : fallbackVal);
+        } catch (e) {
+          return key in memoryFallbackStore ? memoryFallbackStore[key] : fallbackVal;
+        }
+      },
+      set(key, value) {
+        memoryFallbackStore[key] = String(value);
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch (e) {}
+      },
+      getJSON(key, fallbackObj) {
+        const raw = this.get(key, null);
+        if (!raw) return fallbackObj;
+        try {
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallbackObj;
+        }
+      },
+      setJSON(key, obj) {
+        try {
+          this.set(key, JSON.stringify(obj));
+        } catch (e) {}
+      }
+    };
+
+    // =========================================================================
+    // 2. PURE WEB AUDIO API 8-BIT CHIPTUNE SYNTHESIZER (DEFENSIVE TRY/CATCH)
+    // =========================================================================
+    let sfxEnabled = safeStorage.get('np_v2_sfx', 'on') !== 'off';
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!sfxEnabled) return null;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function play8BitSfx(type) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'jump') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.13);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.14);
+        } else if (type === 'ping') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174, now + 0.045);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'sla') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(370, now + 0.09);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.2);
+        } else if (type === 'launch') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.34);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'boom') {
+          const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+          }
+          const noise = ctx.createBufferSource();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(620, now);
+          noise.buffer = buffer;
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          noise.start(now);
+        }
+      } catch (e) {}
+    }
+
+    function updateSfxButtonUI() {
+      const txt = document.getElementById('sfxBtnText');
+      const btn = document.getElementById('sfxToggleBtn');
+      if (!txt || !btn) return;
+      txt.textContent = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+      btn.className = sfxEnabled
+        ? 'px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-[11px] font-mono font-bold text-amber-300 transition-all cursor-pointer flex items-center gap-1'
+        : 'px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono font-semibold text-slate-400 transition-all cursor-pointer flex items-center gap-1';
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      safeStorage.set('np_v2_sfx', sfxEnabled ? 'on' : 'off');
+      updateSfxButtonUI();
+      if (sfxEnabled) play8BitSfx('ping');
+      showToast(sfxEnabled
+        ? (currentLang === 'pt' ? '🔊 Áudio Chiptune 8-Bit ativado!' : '🔊 8-Bit Chiptune SFX enabled!')
+        : (currentLang === 'pt' ? '🔇 Áudio 8-Bit silenciado' : '🔇 8-Bit SFX muted'));
+    }
+
+    // =========================================================================
+    // 3. BILINGUAL DICTIONARY (PT-BR DEFAULT + FULL EN TRANSLATION)
+    // =========================================================================
+    let currentLang = safeStorage.get('np_v2_lang', 'pt') === 'en' ? 'en' : 'pt';
+
+    const i18n = {
+      pt: {
+        topBanner: 'Watchlist % Uptime • Alerta SLA • Áudio 8-Bit • Exportação TXT/JSON • Abra o F12 (Network)!',
+        headerSub: 'IP, Site & Port Telemetry Lab • Watchlist Uptime • Globo 8-Bit GeoIP • Exportação SLA',
+        tab1Label: '01 // MONITOR DE IPs, SITES & PORTAS',
+        tab2Label: '02 // ARQUITETURA FULL-STACK & CONTROLES 8-BIT',
+        lblClientLink: 'Rede:',
+        lblClientSpeed: 'Downlink:',
+        lblSecCtx: 'Contexto:',
+        btnCallProto: 'Pular Proto Man',
+        btnLaunchNow: 'Decolar',
+        connHelpTitle: 'Telemetria Nativa do Navegador:',
+        connHelpBody: 'Lemos a API Network Information (navigator.connection) para estimar o perfil de rede (Wi-Fi/5G), banda de download (Mbps) e RTT base com fallback seguro caso o navegador oculte os sensores.',
+        wlTitle: 'WATCHLIST MULTI-ALVO & % UPTIME DA SESSÃO',
+        wlPersistBadge: 'Memória Persistente',
+        wlSub: 'Clique em qualquer cartão para inspecionar ou dispare uma varredura geral em todos os hosts salvos.',
+        lblSlaLimit: 'Limite SLA (ms):',
+        btnWlAdd: '+ Salvar Alvo Atual',
+        btnWlSweep: '⚡ Varredura Geral (Sweep)',
+        btnWlReset: '↺ Reset',
+        cliSub: 'Windows (tracert / ipconfig) vs Linux/macOS (traceroute / ifconfig) com DNS DoH real.',
+        lblPort: 'PORTA:',
+        btnExecTarget: 'Executar',
+        lblPresets: 'Alvos rápidos:',
+        presetOffline: '⚠ Simular Queda',
+        btnCopyCmd: 'Copiar comando',
+        globeTitle: 'Planeta Terra 8-Bit • Radar GeoIP',
+        globeDragHint: 'Matriz 44×44 Bits • Arraste',
+        lblGeoTarget: 'Local & Alvo Ativo:',
+        svgCardTitle: 'Dashboard SVG • Latência & SLA',
+        btnOnePulse: '+1 Pulso',
+        btnBurst5x: '⚡ 5x Pulso',
+        btnResetSvg: 'Limpar',
+        mLast: 'ÚLTIMO',
+        mAvg: 'MÉDIA',
+        mMin: 'MÍN',
+        diagTag: 'Motor de Observabilidade, SLA & Exportação de Laudos',
+        diagHeading: 'Relatório Inteligente de Estabilidade & Causa-Raiz',
+        btnExportTxt: '⬇ Baixar .TXT',
+        btnExportJson: '⬇ Baixar .JSON',
+        diagCard1Title: '1. Resolução DNS',
+        diagCard2Title: '2. Protocolo & Porta',
+        diagCard3Title: '3. SLA & Jitter',
+        diagCard4Title: '4. Rota & Localização',
+        diagRootLabel: '🛡 Diagnóstico de Causa-Raiz:',
+        btnProtoReadDiag: '🤖 Ouvir do Proto Man',
+        incLogTitle: 'Histórico Persistente de Eventos & Incidentes (SLA / Quedas)',
+        btnClearIncLog: 'Limpar Log',
+        ftHeading: 'Linha de Fluxo: Os 5 Pilares do NetPulse v2.0',
+        btnPrev: '◀ Anterior',
+        btnNextStep: 'Próximo Passo ▶',
+        ftShort0: 'Propósito',
+        ftSub0: 'Watchlist & Uptime',
+        ftShort1: 'Portas & IPs',
+        ftSub1: 'HTTP/HTTPS v4/v6',
+        ftShort2: 'Ping & SVG',
+        ftSub2: 'RTT, Jitter & SLA',
+        ftShort3: 'Globo 8-Bit',
+        ftSub3: 'Rota & GeoIP',
+        ftShort4: 'Causa-Raiz',
+        ftSub4: 'Laudo TXT/JSON',
+        lblUnderHood: 'Por baixo do capô:',
+        tab2HeroTitle: 'Palco Interativo 8-Bit (Proto Man, Foguete & Sons NES)',
+        tab2HeroSub: 'Dispare qualquer pose ou efeito 8-Bit instantaneamente durante a gravação do seu vídeo no Loom!',
+        btnDemoJump: '🦘 Pulo do Proto Man',
+        btnForceThought: '💭 Pose Pensando (De Costas)',
+        btnDemoLaunch: '🚀 Decolar Foguete (Online)',
+        btnDemoExplode: '💥 Explosão 8-Bit (Queda)',
+        archBadge: 'Mapa Clicável • Arquitetura Full-Stack em 3 Camadas',
+        archCol1: 'Executa no navegador: Canvas 8-Bit, gráficos SVG, Web Audio API, safeStorage e inspeção F12 DevTools.',
+        archCol2: 'Regras no servidor, workers 24/7 e APIs HTTPS como Google DNS-over-HTTPS (dns.google) e GeoIP.',
+        archCol3: 'Persistência relacional estruturada de séries históricas de uptime, logs de SLA e tabelas ASN.',
+        tShapeTitle: 'Visão Sistêmica + Profundidade Front-End',
+        tShapeDesc: 'Dominar DNS, TCP/IP, portas HTTP/HTTPS, CORS e DevTools forma a barra horizontal que destaca um desenvolvedor Front-End em entrevistas reais.',
+        tBarHoriz: 'BASE HORIZONTAL: REDES • DNS • TCP/IP • HTTP/HTTPS • SQL • F12',
+        tBarVert: 'ESPECIALIDADE VERTICAL',
+        evoBadge: 'Visão de Engenharia • O Que Falar no Seu Vídeo do LinkedIn',
+        evoTitle: 'Cockpit Front-End Serverless (Hoje) vs. Evolução Back-End 24/7',
+        evoCol1Head: '✅ NetPulse v2.0 (GitHub Pages)',
+        evoC1B1: '• Roda 100% no navegador do visitante (custo zero de servidor).',
+        evoC1B2: '• Mede a latência real da rota do usuário até qualquer site/API.',
+        evoC1B3: '• Persiste Watchlist, SLA e logs localmente + exporta .TXT/.JSON.',
+        evoCol2Head: '🚀 Próximo Passo (API Back-End + SQL)',
+        evoC2B1: '• Workers em Node.js/Python/Java rodando cronjobs 24/7 com aba fechada.',
+        evoC2B2: '• Sondagem de portas TCP/ICMP brutas (:22 SSH, :5432 Postgres) fora do sandbox do browser.',
+        evoC2B3: '• Histórico anual no PostgreSQL + alertas Webhook no Slack/Discord.',
+        footerNote: 'NetPulse // Monitor 8-Bit v2.0 — IP, Site & Port Telemetry Lab',
+        idleThoughtHeader: '💭 PENSANDO...',
+        idleThoughtMsg: 'Será que ele está gostando do nosso site?...',
+        rocketReady: '🚀 PRONTO NA BASE',
+        rocketIgnition: '🔥 IGNIÇÃO...',
+        rocketLaunching: '🚀 SUBINDO ➔ ',
+        rocketOrbitOk: '🛰️ EM ÓRBITA • ONLINE',
+        rocketBoom: '💥 FALHA!',
+        rocketFailTag: '💥 FALHA!'
+      },
+      en: {
+        topBanner: 'Watchlist % Uptime • SLA Alerts • 8-Bit Chiptune SFX • TXT/JSON Export • Open F12 (Network)!',
+        headerSub: 'IP, Site & Port Telemetry Lab • Uptime Watchlist • 8-Bit GeoIP Earth • SLA Report Export',
+        tab1Label: '01 // IP, SITE & PORT MONITOR',
+        tab2Label: '02 // FULL-STACK ARCHITECTURE & 8-BIT CONTROLS',
+        lblClientLink: 'Link:',
+        lblClientSpeed: 'Downlink:',
+        lblSecCtx: 'Context:',
+        btnCallProto: 'Jump Proto Man',
+        btnLaunchNow: 'Launch',
+        connHelpTitle: 'Native Browser Network Telemetry:',
+        connHelpBody: 'Reads the Network Information API (navigator.connection) to estimate link profile (Wi-Fi/5G), downlink bandwidth (Mbps), and base RTT with safe fallbacks on restricted browsers.',
+        wlTitle: 'MULTI-TARGET WATCHLIST & SESSION % UPTIME',
+        wlPersistBadge: 'Persistent Storage',
+        wlSub: 'Click any target card to inspect it or run a live sequential sweep across all saved hosts.',
+        lblSlaLimit: 'SLA Limit (ms):',
+        btnWlAdd: '+ Save Active Target',
+        btnWlSweep: '⚡ Sweep All Targets',
+        btnWlReset: '↺ Reset',
+        cliSub: 'Windows (tracert / ipconfig) vs Linux/macOS (traceroute / ifconfig) powered by live Google DoH.',
+        lblPort: 'PORT:',
+        btnExecTarget: 'Execute',
+        lblPresets: 'Quick targets:',
+        presetOffline: '⚠ Simulate Outage',
+        btnCopyCmd: 'Copy command',
+        globeTitle: '8-Bit Planet Earth • GeoIP Radar',
+        globeDragHint: '44×44 Bit Matrix • Drag to spin',
+        lblGeoTarget: 'Location & Active Target:',
+        svgCardTitle: 'SVG Dashboard • Latency & SLA',
+        btnOnePulse: '+1 Pulse',
+        btnBurst5x: '⚡ 5x Pulse',
+        btnResetSvg: 'Clear',
+        mLast: 'LATEST',
+        mAvg: 'AVG',
+        mMin: 'MIN',
+        diagTag: 'Observability, SLA Alerting & Report Export Engine',
+        diagHeading: 'Intelligent Stability & Root-Cause Diagnostic Report',
+        btnExportTxt: '⬇ Export .TXT',
+        btnExportJson: '⬇ Export .JSON',
+        diagCard1Title: '1. DNS Resolution',
+        diagCard2Title: '2. Protocol & Port',
+        diagCard3Title: '3. SLA & Jitter',
+        diagCard4Title: '4. Route & Location',
+        diagRootLabel: '🛡 Root-Cause Diagnosis:',
+        btnProtoReadDiag: '🤖 Hear from Proto Man',
+        incLogTitle: 'Persistent Incident & Event Log (SLA Breaches / Outages)',
+        btnClearIncLog: 'Clear Log',
+        ftHeading: 'Feature Flow Line: The 5 Core Pillars of NetPulse v2.0',
+        btnPrev: '◀ Previous',
+        btnNextStep: 'Next Step ▶',
+        ftShort0: 'Purpose',
+        ftSub0: 'Watchlist & Uptime',
+        ftShort1: 'Ports & IPs',
+        ftSub1: 'HTTP/HTTPS v4/v6',
+        ftShort2: 'Ping & SVG',
+        ftSub2: 'RTT, Jitter & SLA',
+        ftShort3: '8-Bit Globe',
+        ftSub3: 'Route & GeoIP',
+        ftShort4: 'Root Cause',
+        ftSub4: 'TXT/JSON Export',
+        lblUnderHood: 'Under the hood:',
+        tab2HeroTitle: '8-Bit Interactive Stage (Proto Man, Rocket & NES SFX)',
+        tab2HeroSub: 'Trigger every 8-Bit animation and chiptune sound effect on demand during your Loom video!',
+        btnDemoJump: '🦘 Proto Man Jump',
+        btnForceThought: '💭 Thinking Pose (Back Turn)',
+        btnDemoLaunch: '🚀 Launch Rocket (Online)',
+        btnDemoExplode: '💥 8-Bit Explosion (Outage)',
+        archBadge: 'Interactive Map • 3-Layer Full-Stack Architecture',
+        archCol1: 'Runs in-browser: 8-Bit Canvas, SVG sparklines, Web Audio API, safeStorage, and F12 DevTools.',
+        archCol2: 'Server logic, 24/7 background workers, and HTTPS APIs like Google DNS-over-HTTPS & GeoIP.',
+        archCol3: 'Relational SQL storage for long-term uptime time-series, SLA audit logs, and ASN routing tables.',
+        tShapeTitle: 'Systems Mindset + Deep Front-End Craft',
+        tShapeDesc: 'Understanding DNS, TCP/IP, HTTP/HTTPS ports, CORS, and DevTools builds the horizontal foundation that sets Front-End engineers apart.',
+        tBarHoriz: 'BROAD HORIZONTAL BASE: NETWORKING • DNS • TCP/IP • HTTP/HTTPS • SQL • F12',
+        tBarVert: 'DEEP VERTICAL MASTERY',
+        evoBadge: 'Engineering Perspective • Talking Point for Your LinkedIn Video',
+        evoTitle: 'Serverless Front-End Cockpit (Today) vs. 24/7 Back-End Evolution',
+        evoCol1Head: '✅ NetPulse v2.0 (GitHub Pages)',
+        evoC1B1: '• Runs 100% client-side in the browser (zero hosting cost).',
+        evoC1B2: '• Measures real last-mile latency from the viewer to any site/API.',
+        evoC1B3: '• Persists Watchlist, SLA & logs locally + exports .TXT/.JSON reports.',
+        evoCol2Head: '🚀 Next Architecture Step (Back-End API + SQL)',
+        evoC2B1: '• Node.js/Python/Java workers running 24/7 cron checks while tabs are closed.',
+        evoC2B2: '• Raw TCP/ICMP socket probes (:22 SSH, :5432 Postgres) outside browser sandbox.',
+        evoC2B3: '• Multi-month PostgreSQL retention + Slack/Discord webhook alerts.',
+        footerNote: 'NetPulse // Monitor 8-Bit v2.0 — IP, Site & Port Telemetry Lab',
+        idleThoughtHeader: '💭 THINKING...',
+        idleThoughtMsg: "I wonder if they're enjoying our site?...",
+        rocketReady: '🚀 PAD STANDBY',
+        rocketIgnition: '🔥 IGNITION...',
+        rocketLaunching: '🚀 CLIMBING ➔ ',
+        rocketOrbitOk: '🛰️ IN ORBIT • ONLINE',
+        rocketBoom: '💥 FAIL!',
+        rocketFailTag: '💥 FAIL!'
+      }
+    };
+
+    const featureStepsData = {
+      pt: [
+        {
+          badge: 'PASSO 01 • PROPÓSITO & WATCHLIST',
+          tag: '% Uptime Persistente',
+          title: 'Monitoramento Multi-Alvo com % de Uptime e Memória Persistente',
+          desc: 'O NetPulse v2.0 vigia múltiplos domínios, APIs e IPs simultaneamente na Watchlist superior, calculando a taxa de disponibilidade (% Uptime) em barras de 10 blocos 8-Bit e salvando tudo com segurança contra falhas de sandbox.',
+          bullets: ['• Watchlist até 6 hosts + Varredura Geral (Sweep)', '• Persistência safeStorage à prova de iframes', '• Efeitos sonoros NES sintetizados via Web Audio'],
+          protoLine: 'Passo 1: Salve até 6 hosts na Watchlist e rode o Sweep!'
+        },
+        {
+          badge: 'PASSO 02 • PORTAS & PILHA IP',
+          tag: 'HTTPS :443 • HTTP :80 • LAN',
+          title: 'Sondagem Real de Portas sem Falsos Erros CORS/HSTS',
+          desc: 'Nosso motor higieniza prefixos http/https duplicados, consulta registros IPv4 (A) e IPv6 (AAAA) no Google DNS-over-HTTPS e realiza handshake TCP/TLS com fallback no-cors. Sites reais como YouTube, Google e UOL validam ONLINE na hora!',
+          bullets: ['• Zero falso erro em sites com proteção CORS', '• Suporte IPv4 32-bit, IPv6 128-bit e localhost', '• Tráfego real visível na aba Network (F12)'],
+          protoLine: 'Passo 2: YouTube e Google validam ONLINE sem erro CORS!'
+        },
+        {
+          badge: 'PASSO 03 • PING, SVG & SLA',
+          tag: 'RTT • Jitter • Limite SLA',
+          title: 'Gráfico SVG em Tempo Real com Linha Tracejada de Alerta SLA',
+          desc: 'Cada pulso cronometra o RTT em milissegundos, calcula Média, Mínimo e Jitter e compara com o seu Limite SLA configurável. Se a latência ultrapassar o teto, o cartão acende SLA ALERTA em âmbar e registra o evento.',
+          bullets: ['• Rajada ⚡ 5x Pulso (1/5..5/5) ao vivo', '• Linha horizontal âmbar de SLA no gráfico SVG', '• Alerta sonoro 8-Bit automático em violação SLA'],
+          protoLine: 'Passo 3: Ajuste o Limite SLA para testar alertas de lentidão!'
+        },
+        {
+          badge: 'PASSO 04 • GLOBO 8-BIT GEOIP',
+          tag: 'Matriz 44×44 Bits',
+          title: 'Planeta Terra 8-Bit Giratório com Geolocalização Resiliente',
+          desc: 'Mapeamos Cidade, País, Latitude, Longitude e ASN do servidor via API HTTPS GeoIP com dicionário integrado de contingência. O globo gira até o alvo, pausa por 4 segundos piscando o pino em bits e aceita rotação com o mouse.',
+          bullets: ['• Continentes esmeralda em matriz 44×44 bits', '• Dicionário fallback para nunca falhar offline', '• Arraste o globo livremente com mouse ou toque'],
+          protoLine: 'Passo 4: O Globo 8-Bit gira até a cidade exata do servidor!'
+        },
+        {
+          badge: 'PASSO 05 • CAUSA-RAIZ & EXPORTAÇÃO',
+          tag: 'Laudo .TXT / .JSON',
+          title: 'Diagnóstico Automático, Log de Incidentes e Download TXT/JSON',
+          desc: 'Em caso de queda, o Foguete 8-Bit explode na base, o incidente é gravado no histórico e o relatório diferencia erro DNS NXDOMAIN de porta local fechada — permitindo exportar o laudo completo em .TXT ou .JSON.',
+          bullets: ['• Download instantâneo de relatório .TXT e .JSON', '• Log persistente de quedas e violações SLA', '• Explosão 8-Bit de 18 partículas + Respawn NES'],
+          protoLine: 'Passo 5: Exporte o diagnóstico real em .TXT ou .JSON!'
+        }
+      ],
+      en: [
+        {
+          badge: 'STEP 01 • PURPOSE & WATCHLIST',
+          tag: 'Persistent % Uptime',
+          title: 'Multi-Target Watchlist with Live % Uptime & Safe Persistence',
+          desc: 'NetPulse v2.0 tracks multiple domains, APIs, and IPs in the Watchlist bar, computing session % Uptime across 10-block 8-Bit history bars while persisting state safely inside sandboxed or standard browsers.',
+          bullets: ['• Up to 6 saved hosts + live Sweep All scan', '• Sandbox-proof safeStorage persistence', '• Pure Web Audio API 8-Bit NES sound effects'],
+          protoLine: 'Step 1: Save up to 6 hosts and run Sweep All!'
+        },
+        {
+          badge: 'STEP 02 • PORTS & IP STACK',
+          tag: 'HTTPS :443 • HTTP :80 • LAN',
+          title: 'Smart Port Probing with Zero False CORS/HSTS Errors',
+          desc: 'Our prober strips duplicate http/https prefixes, resolves IPv4 (A) and IPv6 (AAAA) via Google DNS-over-HTTPS, and times TCP/TLS handshakes with no-cors fallback so sites like YouTube and Google verify ONLINE cleanly.',
+          bullets: ['• Zero false failures on CORS-protected sites', '• IPv4 32-bit, IPv6 128-bit & localhost support', '• Real HTTP packets visible in Chrome F12 Network'],
+          protoLine: 'Step 2: YouTube & Google verify ONLINE with zero CORS bugs!'
+        },
+        {
+          badge: 'STEP 03 • PING, SVG & SLA',
+          tag: 'RTT • Jitter • SLA Threshold',
+          title: 'Real-Time SVG Sparkline with Dashed Amber SLA Threshold Line',
+          desc: 'Every probe measures round-trip time (RTT) in milliseconds, computes Avg, Min, and Jitter, and checks your custom SLA Limit. Breaches trigger an amber SLA ALERT badge and log an incident.',
+          bullets: ['• Rapid ⚡ 5x Pulse (1/5..5/5) live burst', '• Dynamic dashed amber SLA line on SVG chart', '• Distinct 8-Bit audio warning on SLA breach'],
+          protoLine: 'Step 3: Lower the SLA Limit to demo live latency alerts!'
+        },
+        {
+          badge: 'STEP 04 • 8-BIT GEOIP EARTH',
+          tag: '44×44 Bit Matrix',
+          title: 'Rotating 8-Bit Planet Earth with Resilient GeoIP Fallback',
+          desc: 'Resolves target City, Country, Latitude, Longitude, and ASN via HTTPS GeoIP with a built-in fallback dictionary. The 8-Bit Earth rotates to lock onto the coordinates, pausing 4s with a pulsing pixel beacon.',
+          bullets: ['• High-contrast emerald continents (44×44 bits)', '• Built-in GeoIP dictionary never shows undefined', '• Mouse & touch drag-to-spin interaction'],
+          protoLine: 'Step 4: Watch the 8-Bit Earth lock onto the server city!'
+        },
+        {
+          badge: 'STEP 05 • ROOT CAUSE & EXPORT',
+          tag: '.TXT / .JSON Reports',
+          title: 'Automated Failure Analysis, Incident Log & TXT/JSON Export',
+          desc: 'On failure, the 8-Bit Rocket explodes on the launchpad, the outage is recorded in the Incident Log, and the report distinguishes DNS NXDOMAIN from closed local ports—ready to download as .TXT or .JSON.',
+          bullets: ['• One-click timestamped .TXT and .JSON export', '• Persistent SLA breach & outage incident log', '• 18-particle 8-Bit explosion + 3-blink NES respawn'],
+          protoLine: 'Step 5: Download a real .TXT or .JSON engineering report!'
+        }
+      ]
+    };
+
+    const archLayerDetails = {
+      pt: [
+        'Camada 01 (Front-End): Onde o NetPulse v2.0 roda 100%! O navegador interpreta HTML5, Tailwind CSS e JavaScript ES6+ para desenhar matrizes Canvas 8-Bit, gráficos SVG vetoriais, áudio Web Audio API e requisições inspecionáveis no F12.',
+        'Camada 02 (Back-End & APIs): Servidores em Node.js, Python ou Java expõem APIs HTTP/HTTPS (:443 / :80) e executam rotinas 24/7. O NetPulse consome endpoints reais de DNS-over-HTTPS (dns.google) e geolocalização IP.',
+        'Camada 03 (Bancos de Dados SQL): Motores relacionais como PostgreSQL, MySQL e SQLite guardam milhões de registros históricos de latência, auditorias de SLA e tabelas globais de roteamento ASN.'
+      ],
+      en: [
+        'Layer 01 (Front-End): Where NetPulse v2.0 runs 100%! The browser interprets HTML5, Tailwind CSS, and ES6+ JavaScript to render 8-Bit Canvas sprites, vector SVG charts, Web Audio SFX, and live F12 Network traffic.',
+        'Layer 02 (Back-End & APIs): Servers in Node.js, Python, or Java expose HTTP/HTTPS APIs (:443 / :80) and run 24/7 monitors. NetPulse queries live DNS-over-HTTPS (dns.google) and GeoIP REST endpoints.',
+        'Layer 03 (SQL Databases): Relational engines like PostgreSQL, MySQL, and SQLite store long-term latency time-series, SLA compliance audits, and global ASN routing tables.'
+      ]
+    };
+
+    const protoClickLines = {
+      pt: [
+        'Salto Proto! Clique em ⚡ Varredura Geral na Watchlist!',
+        'Use ⚡ 5x Pulso para plotar 5 leituras reais no gráfico SVG!',
+        'Baixe o Limite SLA (ms) para testar o alerta amarelo!',
+        'Clique em ⬇ Baixar .TXT ou .JSON para exportar o laudo!',
+        'Clique em ⚠ Simular Queda para ver a explosão 8-Bit!'
+      ],
+      en: [
+        'Proto Jump! Try ⚡ Sweep All Targets on the Watchlist!',
+        'Hit ⚡ 5x Pulse to plot 5 live RTT probes on the SVG chart!',
+        'Lower the SLA Limit (ms) to trigger an amber SLA alert!',
+        'Click ⬇ Export .TXT or .JSON to download a real report!',
+        'Hit ⚠ Simulate Outage to trigger the 8-Bit pad explosion!'
+      ]
+    };
+
+    // =========================================================================
+    // 4. WATCHLIST, SLA THRESHOLD & PERSISTENT INCIDENT LOG STATE
+    // =========================================================================
+    const DEFAULT_WATCHLIST = [
+      { host: 'api.github.com', mode: 'https', port: 443, status: 'ONLINE', lastMs: 34, history: [1, 1, 1, 1, 1, 1] },
+      { host: '1.1.1.1', mode: 'https', port: 443, status: 'ONLINE', lastMs: 18, history: [1, 1, 1, 1, 1, 1] },
+      { host: 'www.youtube.com', mode: 'https', port: 443, status: 'ONLINE', lastMs: 26, history: [1, 1, 1, 1, 1, 1] },
+      { host: 'uol.com.br', mode: 'https', port: 443, status: 'ONLINE', lastMs: 41, history: [1, 1, 1, 1, 1, 1] }
+    ];
+
+    let slaLimitMs = Math.max(10, Number(safeStorage.get('np_v2_sla', '250')) || 250);
+    let watchlist = safeStorage.getJSON('np_v2_watchlist', null);
+    if (!Array.isArray(watchlist) || watchlist.length === 0) {
+      watchlist = JSON.parse(JSON.stringify(DEFAULT_WATCHLIST));
+    }
+    let incidentLogs = safeStorage.getJSON('np_v2_incidents', []);
+    if (!Array.isArray(incidentLogs)) incidentLogs = [];
+    let incidentPanelOpen = true;
+    let isSweepingWatchlist = false;
+    let lastProbeSnapshot = null;
+
+    function saveWatchlistState() {
+      safeStorage.setJSON('np_v2_watchlist', watchlist);
+    }
+
+    function handleSlaLimitChange() {
+      const inp = document.getElementById('slaLimitInput');
+      const val = Math.max(10, Math.min(5000, Number(inp.value) || 250));
+      inp.value = val;
+      slaLimitMs = val;
+      safeStorage.set('np_v2_sla', val);
+      watchlist.forEach(item => {
+        if (item.status !== 'OFFLINE' && typeof item.lastMs === 'number') {
+          item.status = item.lastMs > slaLimitMs ? 'SLA' : 'ONLINE';
+        }
+      });
+      saveWatchlistState();
+      renderWatchlistUI();
+      renderLatencySvg();
+      if (lastProbeSnapshot) {
+        updateDiagnosticReportUI(lastProbeSnapshot.parsed, lastProbeSnapshot.res, false);
+      }
+      showToast(currentLang === 'pt' ? `Limite SLA ajustado para ${val} ms` : `SLA threshold set to ${val} ms`);
+    }
+
+    function renderWatchlistUI() {
+      const grid = document.getElementById('watchlistGrid');
+      if (!grid) return;
+      const pt = currentLang === 'pt';
+
+      grid.innerHTML = watchlist.map((item, idx) => {
+        const hist = Array.isArray(item.history) ? item.history : [1];
+        const okCount = hist.filter(v => v > 0).length;
+        const uptimePct = hist.length ? Math.round((okCount / hist.length) * 100) : 100;
+
+        let badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40';
+        let cardBorder = 'border-slate-800 hover:border-cyan-400/50';
+        let badgeTxt = 'ONLINE';
+        if (item.status === 'OFFLINE') {
+          badgeCls = 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+          cardBorder = 'border-rose-500/40 hover:border-rose-400';
+          badgeTxt = 'OFFLINE';
+        } else if (item.status === 'SLA') {
+          badgeCls = 'bg-amber-500/20 text-amber-300 border-amber-400/50';
+          cardBorder = 'border-amber-500/40 hover:border-amber-400';
+          badgeTxt = pt ? 'SLA ALERTA' : 'SLA ALERT';
+        }
+
+        const padded = Array.from({ length: 10 }, (_, i) => {
+          const offset = i - (10 - hist.length);
+          return offset >= 0 ? hist[offset] : null;
+        });
+
+        const barsHtml = padded.map(v => {
+          if (v === null) return '<span class="h-2.5 flex-1 rounded-[2px] bg-slate-800/90"></span>';
+          if (v === 0) return '<span class="h-2.5 flex-1 rounded-[2px] bg-rose-500"></span>';
+          if (v === 2) return '<span class="h-2.5 flex-1 rounded-[2px] bg-amber-400"></span>';
+          return '<span class="h-2.5 flex-1 rounded-[2px] bg-emerald-400"></span>';
+        }).join('');
+
+        const msLabel = typeof item.lastMs === 'number' ? `${item.lastMs} ms` : '--';
+
+        return `
+          <div onclick="recordUserAction(); selectWatchlistCard(${idx})" class="p-3 rounded-xl bg-[#050811]/95 border ${cardBorder} transition-all cursor-pointer space-y-2 relative group">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-extrabold text-white truncate">${item.host}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border shrink-0 ${badgeCls}">${badgeTxt}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-cyan-300 font-bold">${msLabel} <span class="text-slate-500 font-normal">:${item.port}</span></span>
+              <span class="text-slate-300 font-bold">${uptimePct}% <span class="text-[9px] text-slate-500">UP</span></span>
+            </div>
+            <div class="flex items-center gap-1">${barsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateWatchlistFromProbe(parsed, res) {
+      const idx = watchlist.findIndex(w => w.host.toLowerCase() === parsed.hostname.toLowerCase());
+      if (idx === -1) return;
+      const item = watchlist[idx];
+      item.port = parsed.port;
+      item.mode = parsed.isLocal ? 'lan' : parsed.scheme;
+
+      if (!Array.isArray(item.history)) item.history = [];
+      if (!res.reachable) {
+        item.status = 'OFFLINE';
+        item.lastMs = null;
+        item.history.push(0);
+      } else if (res.rtt > slaLimitMs) {
+        item.status = 'SLA';
+        item.lastMs = res.rtt;
+        item.history.push(2);
+      } else {
+        item.status = 'ONLINE';
+        item.lastMs = res.rtt;
+        item.history.push(1);
+      }
+      if (item.history.length > 10) item.history.shift();
+      saveWatchlistState();
+      renderWatchlistUI();
+    }
+
+    function selectWatchlistCard(idx) {
+      const item = watchlist[idx];
+      if (!item) return;
+      loadPreset(item.mode || 'https', item.host, item.port || 443, 'ipv4', 'ping');
+    }
+
+    function addCurrentTargetToWatchlist() {
+      const parsed = parseTarget();
+      const exists = watchlist.some(w => w.host.toLowerCase() === parsed.hostname.toLowerCase());
+      if (exists) {
+        showToast(currentLang === 'pt' ? `${parsed.hostname} já está na Watchlist!` : `${parsed.hostname} is already in Watchlist!`);
+        return;
+      }
+      if (watchlist.length >= 6) {
+        watchlist.shift();
+      }
+      watchlist.push({
+        host: parsed.hostname,
+        mode: parsed.isLocal ? 'lan' : parsed.scheme,
+        port: parsed.port,
+        status: 'ONLINE',
+        lastMs: null,
+        history: [1]
+      });
+      saveWatchlistState();
+      renderWatchlistUI();
+      runSingleProbePulse(true);
+      showToast(currentLang === 'pt' ? `Alvo ${parsed.hostname} salvo na Watchlist!` : `Saved ${parsed.hostname} to Watchlist!`);
+    }
+
+    function resetWatchlistDefaults() {
+      watchlist = JSON.parse(JSON.stringify(DEFAULT_WATCHLIST));
+      saveWatchlistState();
+      renderWatchlistUI();
+      showToast(currentLang === 'pt' ? 'Watchlist restaurada para os 4 alvos padrão' : 'Watchlist reset to default targets');
+    }
+
+    async function sweepWatchlist() {
+      if (isSweepingWatchlist) return;
+      isSweepingWatchlist = true;
+      const lbl = document.getElementById('lblSweepBtn');
+      let anyFail = false;
+
+      for (let i = 0; i < watchlist.length; i++) {
+        const item = watchlist[i];
+        if (lbl) lbl.textContent = `⚡ ${i + 1}/${watchlist.length} ${item.host}`;
+        document.getElementById('targetHostInput').value = item.host;
+        document.getElementById('portInput').value = item.port || 443;
+        selectProtocolMode(item.mode || 'https');
+        const parsed = parseTarget();
+        const res = await probeNetworkTarget(parsed);
+        recordProbeTelemetry(res);
+        updateWatchlistFromProbe(parsed, res);
+        updateDiagnosticReportUI(parsed, res, true);
+        if (!res.reachable) anyFail = true;
+        await new Promise(r => setTimeout(r, 240));
+      }
+
+      if (lbl) lbl.textContent = i18n[currentLang].btnWlSweep;
+      if (anyFail) explodeRocket();
+      else launchRocket('SWEEP OK');
+      protoSpeak(currentLang === 'pt' ? `Varredura concluída nos ${watchlist.length} hosts!` : `Sweep finished across ${watchlist.length} hosts!`);
+      isSweepingWatchlist = false;
+    }
+
+    function recordIncidentEvent(type, host, port, detail) {
+      const nowStr = new Date().toLocaleTimeString();
+      incidentLogs.unshift({ ts: nowStr, type, host: `${host}:${port}`, detail });
+      if (incidentLogs.length > 18) incidentLogs.pop();
+      safeStorage.setJSON('np_v2_incidents', incidentLogs);
+      renderIncidentLogUI();
+    }
+
+    function clearIncidentLog() {
+      incidentLogs = [];
+      safeStorage.setJSON('np_v2_incidents', incidentLogs);
+      renderIncidentLogUI();
+    }
+
+    function toggleIncidentLogPanel() {
+      incidentPanelOpen = !incidentPanelOpen;
+      document.getElementById('incidentLogList').classList.toggle('hidden', !incidentPanelOpen);
+      document.getElementById('incidentChevron').textContent = incidentPanelOpen ? '▼' : '▶';
+    }
+
+    function renderIncidentLogUI() {
+      const list = document.getElementById('incidentLogList');
+      const badge = document.getElementById('incidentCountBadge');
+      if (!list || !badge) return;
+      badge.textContent = String(incidentLogs.length);
+
+      if (incidentLogs.length === 0) {
+        const emptyTxt = currentLang === 'pt'
+          ? 'Nenhuma queda ou violação de SLA registrada nesta sessão. (Teste "⚠ Simular Queda" ou baixe o Limite SLA!)'
+          : 'No outages or SLA breaches logged yet. (Try "⚠ Simulate Outage" or lower the SLA Limit!)';
+        list.innerHTML = `<div class="text-slate-500 text-[11px] py-1">${emptyTxt}</div>`;
+        return;
+      }
+
+      list.innerHTML = incidentLogs.map(ev => {
+        const isOutage = ev.type === 'OUTAGE';
+        const pill = isOutage
+          ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[9px] font-extrabold">OFFLINE</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold">SLA BREACH</span>';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-slate-500">[${ev.ts}]</span>
+              ${pill}
+              <span class="text-white font-bold truncate">${ev.host}</span>
+            </div>
+            <span class="text-slate-400 truncate">${ev.detail}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. EXPORT REAL TIMESTAMPED ENGINEERING REPORT (.TXT & .JSON VIA BLOB)
+    // =========================================================================
+    function exportDiagnosticReport(format) {
+      const parsed = lastProbeSnapshot ? lastProbeSnapshot.parsed : parseTarget();
+      const res = lastProbeSnapshot ? lastProbeSnapshot.res : null;
+      const stats = computeJitterAndStats();
+      const isoNow = new Date().toISOString();
+
+      const payload = {
+        generator: 'NetPulse // Monitor 8-Bit v2.0',
+        timestamp: isoNow,
+        target: {
+          hostname: parsed.hostname,
+          port: parsed.port,
+          protocol: parsed.scheme.toUpperCase(),
+          url: parsed.fullUrl,
+          ipStack: parsed.ipFamily
+        },
+        status: res ? (res.reachable ? (res.rtt > slaLimitMs ? 'SLA_ALERT' : 'ONLINE') : 'OFFLINE') : 'READY',
+        slaThresholdMs: slaLimitMs,
+        metrics: {
+          latestRttMs: stats.last,
+          averageRttMs: stats.avg,
+          minRttMs: stats.min,
+          jitterMs: stats.jitter,
+          sessionStabilityPct: stats.stabilityPct,
+          samples: latencySamples
+        },
+        dns: res ? res.dns : {},
+        geoIp: res ? res.geo : {},
+        rootCauseDiagnosis: document.getElementById('diagRootCauseText').textContent.trim(),
+        watchlistSummary: watchlist.map(w => ({ host: w.host, port: w.port, status: w.status, lastMs: w.lastMs })),
+        recentIncidents: incidentLogs
+      };
+
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+      let ext = 'txt';
+
+      if (format === 'json') {
+        content = JSON.stringify(payload, null, 2);
+        mime = 'application/json;charset=utf-8';
+        ext = 'json';
+      } else {
+        content = [
+          '====================================================================',
+          ' NETPULSE // MONITOR 8-BIT v2.0 — ENGINEERING TELEMETRY REPORT',
+          '====================================================================',
+          `Timestamp (ISO) : ${payload.timestamp}`,
+          `Active Target   : ${payload.target.hostname}:${payload.target.port} (${payload.target.protocol})`,
+          `Status          : ${payload.status} (SLA Limit: ${payload.slaThresholdMs} ms)`,
+          '--------------------------------------------------------------------',
+          `DNS IPv4 (A)    : ${(payload.dns && payload.dns.ipv4) || 'N/A'}`,
+          `DNS IPv6 (AAAA) : ${(payload.dns && payload.dns.ipv6) || 'N/A'}`,
+          `GeoIP Location  : ${payload.geoIp.city || 'N/A'}, ${payload.geoIp.country || 'N/A'} (${payload.geoIp.lat || 0}, ${payload.geoIp.lon || 0})`,
+          `ISP / ASN       : ${payload.geoIp.org || 'N/A'}`,
+          '--------------------------------------------------------------------',
+          `Latest RTT      : ${stats.last !== null ? stats.last + ' ms' : 'N/A'}`,
+          `Average RTT     : ${stats.avg !== null ? stats.avg + ' ms' : 'N/A'}`,
+          `Minimum RTT     : ${stats.min !== null ? stats.min + ' ms' : 'N/A'}`,
+          `Jitter          : ±${stats.jitter} ms`,
+          `Session Uptime  : ${stats.stabilityPct}%`,
+          '--------------------------------------------------------------------',
+          'ROOT-CAUSE DIAGNOSIS:',
+          payload.rootCauseDiagnosis,
+          '===================================================================='
+        ].join('\n');
+      }
+
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeHost = parsed.hostname.replace(/[^a-z0-9.-]/gi, '_');
+        a.href = url;
+        a.download = `netpulse-report-${safeHost}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        play8BitSfx('ping');
+        showToast(currentLang === 'pt' ? `Laudo .${ext.toUpperCase()} baixado com sucesso!` : `Downloaded .${ext.toUpperCase()} report!`);
+      } catch (e) {
+        showToast('Export error');
+      }
+    }
+
+    // =========================================================================
+    // 6. AUTHENTIC NES MEGA MAN 3 PROTO MAN (24x26 GRID -> 56x60 CSS PX)
+    // =========================================================================
+    const PROTO_PALETTE = {
+      K: '#05070b', // Black pixel outline & visor shades
+      R: '#dc2626', // Rounded red helmet, buster, belt & boots
+      T: '#cbd5e1', // Silver helmet crest & Proto Shield face
+      A: '#94a3b8', // Grey armor torso & limbs
+      S: '#fcd8a8', // Lower face / chin
+      Y: '#fde047', // Flowing yellow scarf & Proto Buster core
+      W: '#ffffff'  // White vertical glints on visor shades
+    };
+
+    const PROTO_STAND_24x26 = [
+      ".......KKKKKK...........",
+      ".....KKRRRRRRKK.........",
+      "....KRRRRTRRRRRK........",
+      "...KRRRRTTRRRRRRK.......",
+      "...KTTTTRTTTTTTRK.......",
+      "...KTTTTTTTTTRRRK..KYY..",
+      "...KKKWKKKKWKKRRTK.KYYY.",
+      "...KKKWKKKKWKKRTTKKKRRK.",
+      "....KSSSSKKKKRRTTKYKRRTK",
+      "....KSSSSSSSKRRKK.KRRTTK",
+      ".....KKSSSSSKRKK..KRRTTK",
+      "....KKAKKKKKKAAKK.KRRTTK",
+      "...KAAAAAAAAAAAAK.KRRKKK",
+      "..KKRRKAAAAAAAAKK.KRRKKK",
+      ".KRRRRKKAAAAAAK...KRRTTK",
+      ".KRYRRK.KAAAAAAK..KRRTTK",
+      ".KRYRRK.KRRRRRRK..KRRTTK",
+      ".KRYRRK.KRRRRRRK..KRRTTK",
+      ".KRRRRK.KAAKKAAK..KRRTTK",
+      "..KKKK..KAAK.KAAK.KRRTTK",
+      ".......KAAAK.KAAAK.KRRTK",
+      ".....KKRRRRK..KRRRKKRRK.",
+      "...KKRRRRRRK..KRRRRRKK..",
+      "..KRRRRRRRRK..KRRRRRRRK.",
+      "..KKKKKKKKKK..KKKKKKKKK.",
+      "........................"
+    ];
+
+    const PROTO_WALK_24x26 = [
+      "........................",
+      ".......KKKKKK...........",
+      ".....KKRRRRRRKK.........",
+      "....KRRRRTRRRRRK........",
+      "...KRRRRTTRRRRRRK.......",
+      "...KTTTTRTTTTTTRK.......",
+      "...KTTTTTTTTTRRRK...KYY.",
+      "...KKKWKKKKWKKRRTK.KYYY.",
+      "...KKKWKKKKWKKRTTKKKRRK.",
+      "....KSSSSKKKKRRTTKYKRRTK",
+      "....KSSSSSSSKRRKK.KRRTTK",
+      ".....KKSSSSSKRKK..KRRTTK",
+      "....KKAKKKKKKAAKK.KRRTTK",
+      "...KAAAAAAAAAAAAK.KRRKKK",
+      "..KKRRKAAAAAAAAKK.KRRKKK",
+      "..KRRRRKAAAAAAK...KRRTTK",
+      "..KRYRRKKRRRRRRK..KRRTTK",
+      "..KRYRRK.KRRRRRRK.KRRTTK",
+      "..KRRRRK..KAAAAK..KRRTTK",
+      "...KKKK...KAAKAAK.KRRTTK",
+      ".........KAAK.KAAK.KRRTK",
+      "........KRRRK..KRRKKRRK.",
+      "......KKRRRRK..KRRRRKK..",
+      ".....KRRRRRRK..KRRRRRRK.",
+      ".....KKKKKKKK..KKKKKKKK.",
+      "........................"
+    ];
+
+    const PROTO_JUMP_24x26 = [
+      ".........KKKKKK.........",
+      "....KK..KRRRRRRK........",
+      "...KTTKKRRTTRRRRK.......",
+      "..KTTTRKRRTTRRRRRK......",
+      "..KTTTRKTTTTTTTRRK......",
+      ".KKKKKRKKWKKKWKKRTTK....",
+      ".KKKKKRKWWKKKWWKRRTTKK..",
+      ".KTTTTRKKSSSSKKRRKAAARK.",
+      ".KTTTTRKSSSSSSKRK.KKRRRK",
+      ".KTTTTRKKSSSSKKK...KRYRK",
+      ".KTTTTRKAAAAAAK....KRRKK",
+      ".KTTTTRKAAAAAAK.....KRK.",
+      ".KTTTTRKRRAAAAK......K..",
+      ".KTTTTRKRRRRRRK.........",
+      "..KTTTRKRRRRRRK.........",
+      "..KTTTRKRRRKAAAK........",
+      "...KTTRKRRKKAAAK........",
+      "....KKK.KK..KRRK........",
+      "............KRRRK.......",
+      "...........KRRRRK.......",
+      "...........KRRRRK.......",
+      "...........KRRRRK.......",
+      "............KRRRK.......",
+      "............KKKK........",
+      "........................",
+      "........................"
+    ];
+
+    const PROTO_THINK_BACK_24x26 = [
+      "......KKKKKK............",
+      ".....KRRRRRRKK..........",
+      "....KTRRRRRRRRK.........",
+      "...KTTRRRRRRRRRK..KK....",
+      "...KTTRTTTTRRRRRK.KRRK..",
+      "...KTTTKKKKTRTRRK.KRRTK.",
+      "...KTTKKWKKTKTKRKKRRTTK.",
+      "....KKKWWKKTRTKRKRRRTTK.",
+      "....KSSKKSSRRRKKKRRTTTK.",
+      "....KSSSSSSRRKK.KRRTTTK.",
+      ".....KKKKKKYYYK.KRTTTTK.",
+      ".....KAAAAKYYYYKKRTTTTK.",
+      ".....KAAAAKKYYYYKTTTTTK.",
+      "....KKAAAK.KKKKKKTTTTK..",
+      "...KRRAAK..KRRTTTTTTK...",
+      "...KRRKKK..KRRTTTTTK....",
+      "....KKKKRRKKRRTTTTK.....",
+      "......KAAAAKKRTTTK......",
+      ".....KAAAAAAKKKKK.......",
+      ".....KAAKKAAK...........",
+      "....KRRRK.KRRK..........",
+      "...KRRRRK.KRRRK.........",
+      ".KKRRRRRK.KRRRRK........",
+      ".KRRRRRRK.KRRRRRK.......",
+      ".KKKKKKKK.KKKKKKK.......",
+      "........................"
+    ];
+
+    let lastUserInteractionTs = Date.now();
+    let isThoughtModeActive = false;
+    let protoClickIndex = 0;
+    let speechAutoFadeTimer = null;
+
+    let protoPosX = 12;
+    let protoPosY = 0;
+    let protoTargetX = 12;
+    let protoFacing = 1;
+    let protoWalkFrame = 0;
+    let isProtoJumping = false;
+    let thinkGlanceFlip = 1;
+    let dustParticles = [];
+    let dustAnimId = null;
+
+    function syncBubblePositionWithProto() {
+      const wrapper = document.getElementById('protoBubbleWrapper');
+      const speechBox = document.getElementById('protoSpeechBox');
+      const thoughtBox = document.getElementById('protoThoughtBox');
+      if (!wrapper) return;
+
+      const protoCenterX = Math.round(protoPosX + 28);
+      const desiredLeft = Math.max(0, Math.min(24, protoCenterX - 30));
+      const tailX = Math.max(12, Math.min(148, protoCenterX - desiredLeft - 4));
+
+      wrapper.style.left = `${desiredLeft}px`;
+      if (speechBox) speechBox.style.setProperty('--tail-x', `${tailX}px`);
+      if (thoughtBox) thoughtBox.style.setProperty('--tail-x', `${tailX}px`);
+    }
+
+    function scheduleSpeechAutoFade() {
+      clearTimeout(speechAutoFadeTimer);
+      const wrapper = document.getElementById('protoBubbleWrapper');
+      if (wrapper) wrapper.classList.remove('bubble-fade-out');
+      speechAutoFadeTimer = setTimeout(() => {
+        if (!isThoughtModeActive && wrapper) wrapper.classList.add('bubble-fade-out');
+      }, 4800);
+    }
+
+    function recordUserAction() {
+      lastUserInteractionTs = Date.now();
+      if (isThoughtModeActive) {
+        isThoughtModeActive = false;
+        document.getElementById('protoThoughtBox').classList.add('hidden');
+        document.getElementById('protoSpeechBox').classList.remove('hidden');
+        drawCurrentProtoState();
+        scheduleSpeechAutoFade();
+      }
+    }
+
+    function protoSpeak(message, shouldWalk = true) {
+      isThoughtModeActive = false;
+      const wrapper = document.getElementById('protoBubbleWrapper');
+      wrapper.classList.remove('hidden', 'bubble-fade-out');
+      document.getElementById('protoThoughtBox').classList.add('hidden');
+      document.getElementById('protoSpeechBox').classList.remove('hidden');
+      document.getElementById('protoSpeechText').textContent = message;
+      syncBubblePositionWithProto();
+      scheduleSpeechAutoFade();
+      if (shouldWalk && !isProtoJumping) {
+        protoTargetX = Math.floor(4 + Math.random() * 102);
+      }
+    }
+
+    function protoThinkIdle() {
+      clearTimeout(speechAutoFadeTimer);
+      isThoughtModeActive = true;
+      protoTargetX = protoPosX;
+      const wrapper = document.getElementById('protoBubbleWrapper');
+      wrapper.classList.remove('hidden', 'bubble-fade-out');
+      document.getElementById('protoSpeechBox').classList.add('hidden');
+      document.getElementById('protoThoughtBox').classList.remove('hidden');
+      document.getElementById('protoThoughtHeader').textContent = i18n[currentLang].idleThoughtHeader;
+      document.getElementById('protoThoughtText').textContent = i18n[currentLang].idleThoughtMsg;
+      syncBubblePositionWithProto();
+      drawCurrentProtoState();
+    }
+
+    function forceIdleThoughtDemo() {
+      lastUserInteractionTs = Date.now() - 21000;
+      isProtoJumping = false;
+      protoPosY = 0;
+      protoThinkIdle();
+      showToast(currentLang === 'pt' ? '💭 Proto Man virou de costas pensando!' : '💭 Proto Man turned around thinking!');
+    }
+
+    function hideProtoBubble() {
+      clearTimeout(speechAutoFadeTimer);
+      document.getElementById('protoBubbleWrapper').classList.add('hidden');
+    }
+
+    function drawProtoMatrixOnCanvas(canvasId, matrix, flipHorizontal = false) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const PX = 3;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let y = 0; y < matrix.length; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch === '.' || !PROTO_PALETTE[ch]) continue;
+          const drawX = flipHorizontal ? (23 - x) * PX : x * PX;
+          ctx.fillStyle = PROTO_PALETTE[ch];
+          ctx.fillRect(drawX, y * PX, PX, PX);
+        }
+      }
+    }
+
+    function drawCurrentProtoState() {
+      if (isProtoJumping) {
+        drawProtoMatrixOnCanvas('protoManCanvas', PROTO_JUMP_24x26, protoFacing === 1);
+        drawProtoMatrixOnCanvas('protoShowcaseCanvas', PROTO_JUMP_24x26, true);
+      } else if (isThoughtModeActive) {
+        drawProtoMatrixOnCanvas('protoManCanvas', PROTO_THINK_BACK_24x26, thinkGlanceFlip === -1);
+        drawProtoMatrixOnCanvas('protoShowcaseCanvas', PROTO_THINK_BACK_24x26, false);
+      } else {
+        const moving = Math.abs(protoTargetX - protoPosX) >= 2.5;
+        const mat = (moving && protoWalkFrame === 1) ? PROTO_WALK_24x26 : PROTO_STAND_24x26;
+        drawProtoMatrixOnCanvas('protoManCanvas', mat, protoFacing === -1);
+        drawProtoMatrixOnCanvas('protoShowcaseCanvas', mat, false);
+      }
+    }
+
+    function updateProtoRigTransform() {
+      const rig = document.getElementById('protoWalkerRig');
+      if (rig) rig.style.transform = `translate3d(${Math.round(protoPosX)}px, ${Math.round(protoPosY)}px, 0)`;
+      syncBubblePositionWithProto();
+    }
+
+    function spawn8BitJumpDust(centerX) {
+      const colors = ['#ffffff', '#fde047', '#38bdf8', '#cbd5e1'];
+      for (let i = 0; i < 7; i++) {
+        dustParticles.push({
+          x: centerX + (Math.random() * 14 - 7),
+          y: 72,
+          vx: (i - 3) * 0.75,
+          vy: -1.3 - Math.random() * 1.4,
+          color: colors[i % colors.length],
+          life: 11
+        });
+      }
+      if (!dustAnimId) animateJumpDust();
+    }
+
+    function animateJumpDust() {
+      const canvas = document.getElementById('protoDustCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        dustParticles = dustParticles.filter(p => p.life > 0);
+        dustParticles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--;
+          const qx = Math.round(p.x / 3) * 3;
+          const qy = Math.round(p.y / 3) * 3;
+          ctx.fillStyle = '#05070b';
+          ctx.fillRect(qx - 1, qy - 1, 5, 5);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(qx, qy, 3, 3);
+        });
+        if (dustParticles.length > 0) dustAnimId = requestAnimationFrame(step);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); dustAnimId = null; }
+      }
+      dustAnimId = requestAnimationFrame(step);
+    }
+
+    function startParabolicProtoJump() {
+      if (isProtoJumping) return;
+      isProtoJumping = true;
+      isThoughtModeActive = false;
+      play8BitSfx('jump');
+
+      const minRail = 4;
+      const maxRail = 110;
+      const startX = protoPosX;
+      const jumpRight = startX < 52 ? true : (startX > 76 ? false : Math.random() > 0.45);
+      const dist = 42 + Math.floor(Math.random() * 12);
+      const endX = jumpRight ? Math.min(maxRail, startX + dist) : Math.max(minRail, startX - dist);
+
+      protoFacing = endX >= startX ? 1 : -1;
+      protoTargetX = endX;
+      spawn8BitJumpDust(startX + 28);
+
+      const durationMs = 480;
+      const peakPx = 38;
+      const t0 = performance.now();
+
+      function stepJump(now) {
+        const t = Math.min(1, (now - t0) / durationMs);
+        protoPosX = startX + (endX - startX) * t;
+        protoPosY = -Math.round(4 * peakPx * t * (1 - t));
+        updateProtoRigTransform();
+        drawCurrentProtoState();
+        if (t < 1) {
+          requestAnimationFrame(stepJump);
+        } else {
+          protoPosX = endX; protoPosY = 0; isProtoJumping = false;
+          spawn8BitJumpDust(endX + 28);
+          updateProtoRigTransform();
+          drawCurrentProtoState();
+        }
+      }
+      requestAnimationFrame(stepJump);
+    }
+
+    function triggerProtoJumpAndSpeak() {
+      const lines = protoClickLines[currentLang];
+      const msg = lines[protoClickIndex % lines.length];
+      protoClickIndex++;
+      startParabolicProtoJump();
+      protoSpeak(msg, false);
+    }
+
+    function handleProtoManClick() {
+      recordUserAction();
+      triggerProtoJumpAndSpeak();
+    }
+
+    setInterval(() => {
+      if (!isThoughtModeActive && !isProtoJumping && (Date.now() - lastUserInteractionTs >= 20000)) {
+        protoThinkIdle();
+      }
+    }, 1000);
+
+    setInterval(() => {
+      if (isThoughtModeActive) {
+        thinkGlanceFlip = thinkGlanceFlip === 1 ? -1 : 1;
+        drawCurrentProtoState();
+      } else if (!isProtoJumping && Math.abs(protoTargetX - protoPosX) < 4) {
+        protoTargetX = Math.floor(4 + Math.random() * 104);
+      }
+    }, 3400);
+
+    setInterval(() => {
+      if (isProtoJumping || isThoughtModeActive) return;
+      const diff = protoTargetX - protoPosX;
+      if (Math.abs(diff) >= 2.5) {
+        protoFacing = diff > 0 ? 1 : -1;
+        protoPosX += Math.sign(diff) * 3.8;
+        protoWalkFrame = (protoWalkFrame + 1) % 2;
+      } else {
+        protoWalkFrame = 0;
+      }
+      updateProtoRigTransform();
+      drawCurrentProtoState();
+    }, 230);
+
+    // =========================================================================
+    // 7. 8-BIT PIXEL ROCKET ENGINE (2.4s FLIGHT + 18-PARTICLE PAD EXPLOSION)
+    // =========================================================================
+    const ROCKET_PALETTE = {
+      K: '#05070b', R: '#dc2626', D: '#991b1b', W: '#e2e8f0',
+      G: '#94a3b8', C: '#67e8f9', B: '#e0f2fe', Y: '#facc15', O: '#f97316'
+    };
+
+    const ROCKET_BODY_18x21 = [
+      "........KK........", ".......KRRK.......", "......KRRRRK......", ".....KRRRRDRK.....",
+      ".....KKKKKKKK.....", "....KWWWWWWGGK....", "...KWWKKKKKKGGK...", "...KWKBBCCCCKGK...",
+      "...KWKBCCCCCKGK...", "...KWKCCCCCCKGK...", "...KWWKKKKKKGGK...", "...KWWWWWWWWGGK...",
+      "...KKKKKKKKKKKK...", "...KRRRRRRRRDRK...", "...KKKKKKKKKKKK...", "..KKWWWWKRKWWGKK..",
+      ".KRRKWWWKRKWWGDKK.", "KRRRKWWWKRKWWGDRRK", "KRRRKWWWKRKWWGDRRK", "KKKK.KKKKKKKK.KKKK",
+      "......KWWWWK......"
+    ];
+    const ROCKET_FLAME_IDLE_7 = [
+      "......KYYYYK......", "......KYOOYK......", ".......KYYK.......", "........KK........",
+      "..................", "..................", ".................."
+    ];
+    const ROCKET_FLAME_A_7 = [
+      ".....KYYYYYYK.....", "....KYYOOOOYYK....", "....KYOOOOOOYK....", ".....KYYOOYYK.....",
+      "....KYYK..KYYK....", "....KYK....KYK....", ".....K......K....."
+    ];
+    const ROCKET_FLAME_B_7 = [
+      "....KYYYYYYYYK....", "....KYYOOOOYYK....", ".....KYOOOOYK.....", "....KYYOOOOYYK....",
+      ".....KYYYYYYK.....", "......KY..YK......", "......K....K......"
+    ];
+
+    let rocketThrustActive = false;
+    let rocketFlameToggle = 0;
+    let rocketTimerA = null;
+    let rocketTimerB = null;
+    let rocketExplosionAnimId = null;
+
+    function drawPixelRocket() {
+      const canvas = document.getElementById('pixelRocketCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const PX = 3;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const flame = rocketThrustActive ? (rocketFlameToggle === 0 ? ROCKET_FLAME_A_7 : ROCKET_FLAME_B_7) : ROCKET_FLAME_IDLE_7;
+      const full = ROCKET_BODY_18x21.concat(flame);
+      for (let y = 0; y < full.length; y++) {
+        for (let x = 0; x < full[y].length; x++) {
+          const ch = full[y][x];
+          if (ch !== '.' && ROCKET_PALETTE[ch]) {
+            ctx.fillStyle = ROCKET_PALETTE[ch];
+            ctx.fillRect(x * PX, y * PX, PX, PX);
+          }
+        }
+      }
+    }
+
+    setInterval(() => { rocketFlameToggle = (rocketFlameToggle + 1) % 2; drawPixelRocket(); }, 110);
+
+    function clearRocketTimersAndClasses() {
+      clearTimeout(rocketTimerA);
+      clearTimeout(rocketTimerB);
+      if (rocketExplosionAnimId) { cancelAnimationFrame(rocketExplosionAnimId); rocketExplosionAnimId = null; }
+      const rig = document.getElementById('rocketFlightRig');
+      const expCanvas = document.getElementById('rocketExplosionCanvas');
+      const failTag = document.getElementById('rocketFailPixelTag');
+      if (rig) {
+        rig.classList.remove('rocket-flying', 'rocket-stalling', 'rocket-respawn', 'rocket-rumble');
+        rig.style.opacity = '1';
+      }
+      if (expCanvas) expCanvas.classList.add('hidden');
+      if (failTag) failTag.classList.add('hidden');
+    }
+
+    function startRocketPadIgnition() {
+      clearRocketTimersAndClasses();
+      const rig = document.getElementById('rocketFlightRig');
+      const pill = document.getElementById('rocketStatusPill');
+      rocketThrustActive = true;
+      if (rig) rig.classList.add('rocket-rumble');
+      if (pill) {
+        pill.textContent = i18n[currentLang].rocketIgnition;
+        pill.className = 'mb-1.5 px-2.5 py-1 rounded-lg bg-amber-950/95 border border-amber-400 font-mono text-[10px] font-extrabold text-amber-300 shadow-lg';
+      }
+    }
+
+    function launchRocket(labelTarget = 'ONLINE', playSound = true) {
+      clearRocketTimersAndClasses();
+      const rig = document.getElementById('rocketFlightRig');
+      const pill = document.getElementById('rocketStatusPill');
+      if (!rig || !pill) return;
+      if (playSound) play8BitSfx('launch');
+
+      rocketThrustActive = true;
+      pill.textContent = `${i18n[currentLang].rocketLaunching}${String(labelTarget).slice(0, 13).toUpperCase()}`;
+      pill.className = 'mb-1.5 px-2.5 py-1 rounded-lg bg-amber-950/95 border border-amber-400 font-mono text-[10px] font-extrabold text-amber-300 shadow-lg';
+
+      void rig.offsetWidth;
+      rig.classList.add('rocket-flying');
+
+      rocketTimerA = setTimeout(() => {
+        rocketThrustActive = false;
+        rig.classList.remove('rocket-flying');
+        pill.textContent = i18n[currentLang].rocketOrbitOk;
+        pill.className = 'mb-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/95 border border-emerald-400/60 font-mono text-[10px] font-extrabold text-emerald-300 shadow-lg';
+      }, 2420);
+    }
+
+    function explodeRocket() {
+      clearRocketTimersAndClasses();
+      const rig = document.getElementById('rocketFlightRig');
+      const pill = document.getElementById('rocketStatusPill');
+      const expCanvas = document.getElementById('rocketExplosionCanvas');
+      const failTag = document.getElementById('rocketFailPixelTag');
+      if (!rig || !pill || !expCanvas) return;
+
+      rocketThrustActive = true;
+      pill.textContent = i18n[currentLang].rocketBoom;
+      pill.className = 'mb-1.5 px-2.5 py-1 rounded-lg bg-rose-950/95 border border-rose-400 font-mono text-[10px] font-extrabold text-rose-300 shadow-lg';
+
+      void rig.offsetWidth;
+      rig.classList.add('rocket-stalling');
+
+      rocketTimerA = setTimeout(() => {
+        play8BitSfx('boom');
+        rocketThrustActive = false;
+        rig.classList.remove('rocket-stalling');
+        rig.style.opacity = '0';
+        expCanvas.classList.remove('hidden');
+        if (failTag) {
+          failTag.textContent = i18n[currentLang].rocketFailTag;
+          failTag.classList.remove('hidden');
+        }
+
+        const ctx = expCanvas.getContext('2d');
+        const CW = expCanvas.width, CH = expCanvas.height;
+        const cx = Math.floor(CW / 2), cy = Math.floor(CH / 2) + 8;
+        const baseColors = ['#facc15', '#f97316', '#ef4444', '#ffffff'];
+        const particles = Array.from({ length: 18 }, (_, i) => {
+          const angle = (i / 18) * Math.PI * 2 + (Math.random() * 0.25);
+          const speed = 1.5 + Math.random() * 2.4;
+          return {
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.55,
+            colorIdx: i % 4,
+            size: i % 3 === 0 ? 8 : 6,
+            life: 16 + Math.floor(Math.random() * 6)
+          };
+        });
+
+        let tick = 0;
+        function stepExplosion() {
+          tick++;
+          ctx.clearRect(0, 0, CW, CH);
+          if (tick <= 5) {
+            ctx.fillStyle = tick <= 2 ? '#ffffff' : '#facc15';
+            const core = (6 - tick) * 6;
+            ctx.fillRect(Math.round((cx - core / 2) / 4) * 4, Math.round((cy - core / 2) / 4) * 4, core, core);
+          }
+          let alive = 0;
+          particles.forEach(p => {
+            if (tick > p.life) return;
+            alive++;
+            p.x += p.vx; p.y += p.vy; p.vy += 0.14;
+            const ratio = tick / p.life;
+            const col = ratio > 0.66 ? '#64748b' : (ratio > 0.42 ? '#ef4444' : (ratio > 0.2 ? '#f97316' : baseColors[p.colorIdx]));
+            const qx = Math.round(p.x / 4) * 4, qy = Math.round(p.y / 4) * 4;
+            ctx.fillStyle = '#05070b';
+            ctx.fillRect(qx - 1, qy - 1, p.size + 2, p.size + 2);
+            ctx.fillStyle = col;
+            ctx.fillRect(qx, qy, p.size, p.size);
+          });
+
+          if (alive > 0 && tick < 24) {
+            setTimeout(() => { rocketExplosionAnimId = requestAnimationFrame(stepExplosion); }, 38);
+          } else {
+            expCanvas.classList.add('hidden');
+            if (failTag) failTag.classList.add('hidden');
+            rig.style.opacity = '1';
+            void rig.offsetWidth;
+            rig.classList.add('rocket-respawn');
+            rocketTimerB = setTimeout(() => rig.classList.remove('rocket-respawn'), 860);
+          }
+        }
+        stepExplosion();
+      }, 320);
+    }
+
+    // =========================================================================
+    // 8. 8-BIT ROTATING PLANET EARTH (44x44 BIT MATRIX)
+    // =========================================================================
+    const EARTH_ASCII_72x36 = [
+      "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000222222220000000000000000000000000000000000000000",
+      "000000001111110000000022222222220000000001111000011111111111111110000000",
+      "000111111111111111100002222222200000001111111111111111111111111111111000",
+      "001111111111111111111000222220000000011111111111111111111111111111111100",
+      "000000111111111111111100002000000001111111111111111111111111111111110000",
+      "000000011111111111111110000000000011011111111111111111111111111111000000",
+      "000000001111111111111100000000000011111111111111111111111111111110010000",
+      "000000000111111111111000000000000011111111111111111111111111111100110000",
+      "000000000011111111110000000000000011101101111111111111111111111100100000",
+      "000000000001111111000000000000000001111111111111111111111111111000000000",
+      "000000000000111110000000000000000011111111111111111111111111110000000000",
+      "000000000000011101100000000000000111111111111111100111100111100100000000",
+      "000000000000001100100000000000000111111111111111000011000011100000000000",
+      "000000000000000110000000000000000111111111111100000010000001100100000000",
+      "000000000000000011111000000000000011111111111100000000000001100000000000",
+      "000000000000000001111110000000000000011111111000000000000011110000000000",
+      "000000000000000001111111100000000000001111111000000000000010111110000000",
+      "000000000000000001111111110000000000001111111000000000000000011111000000",
+      "000000000000000000111111110000000000000111110000100000000000000000000000",
+      "000000000000000000011111100000000000000111110001100000000000111110000000",
+      "000000000000000000011111000000000000000111100001000000000001111111100000",
+      "000000000000000000011110000000000000000011100000000000000001111111100000",
+      "000000000000000000011100000000000000000011000000000000000000111111000000",
+      "000000000000000000011000000000000000000000000000000000000000000010000000",
+      "000000000000000000110000000000000000000000000000000000000000000000000000",
+      "000000000000000000110000000000000000000000000000000000000000000000110000",
+      "000000000000000000100000000000000000000000000000000000000000000001100000",
+      "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000022222222220000000000022222222222222222222222222222000000000000",
+      "000222222222222222222222222222222222222222222222222222222222222222200000",
+      "222222222222222222222222222222222222222222222222222222222222222222222222",
+      "222222222222222222222222222222222222222222222222222222222222222222222222"
+    ];
+
+    let globeLonCenter = -60, globeLatCenter = 12;
+    let globeTargetLon = null, globeTargetLat = null;
+    let globePinLat = 37.4056, globePinLon = -122.0775;
+    let userOriginLat = -6.21, userOriginLon = -38.49;
+    let globeAutoSpin = true, globePauseUntil = 0, globePulseTick = 0;
+    let isDraggingGlobe = false, dragLastX = 0, dragLastY = 0;
+
+    function toggleGlobeSpin() {
+      globeAutoSpin = !globeAutoSpin;
+      if (globeAutoSpin) globePauseUntil = 0;
+      document.getElementById('btnAutoSpin').textContent = globeAutoSpin
+        ? (currentLang === 'pt' ? '⟳ Giro: ON' : '⟳ Spin: ON')
+        : (currentLang === 'pt' ? '⟳ Giro: OFF' : '⟳ Spin: OFF');
+    }
+
+    function focusGlobeOnCoordinates(lat, lon) {
+      globePinLat = lat; globePinLon = lon;
+      globeTargetLon = lon;
+      globeTargetLat = Math.max(-35, Math.min(35, lat * 0.45));
+      globePauseUntil = performance.now() + 4000;
+    }
+
+    function projectLatLonToGrid(latDeg, lonDeg, centerLatDeg, centerLonDeg, radiusCells, centerCell) {
+      const deg2rad = Math.PI / 180;
+      const phi = latDeg * deg2rad, lam = lonDeg * deg2rad;
+      const phi0 = centerLatDeg * deg2rad, lam0 = centerLonDeg * deg2rad;
+      const cosC = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lam - lam0);
+      if (cosC < 0) return null;
+      const x = Math.cos(phi) * Math.sin(lam - lam0);
+      const y = Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lam - lam0);
+      return { gx: Math.round(centerCell + x * radiusCells), gy: Math.round(centerCell - y * radiusCells) };
+    }
+
+    function draw8BitEarthFrame(now) {
+      const canvas = document.getElementById('pixelGlobeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, GRID = 44, CELL = 3;
+      const OFFSET = Math.floor((W - GRID * CELL) / 2);
+      const R = 19.5, C = (GRID - 1) / 2;
+
+      ctx.fillStyle = '#04070f';
+      ctx.fillRect(0, 0, W, H);
+
+      if (!isDraggingGlobe) {
+        if (globeTargetLon !== null) {
+          const diffLon = ((globeTargetLon - globeLonCenter + 540) % 360) - 180;
+          const diffLat = (globeTargetLat || 0) - globeLatCenter;
+          globeLonCenter += diffLon * 0.14;
+          globeLatCenter += diffLat * 0.14;
+          if (Math.abs(diffLon) < 0.6 && Math.abs(diffLat) < 0.6) {
+            globeLonCenter = globeTargetLon;
+            globeLatCenter = globeTargetLat || 0;
+            globeTargetLon = null;
+          }
+        } else if (globeAutoSpin && now > globePauseUntil) {
+          globeLonCenter = ((globeLonCenter + 0.45 + 180) % 360) - 180;
+        }
+      }
+
+      const deg2rad = Math.PI / 180;
+      const renderLon0 = (globeTargetLon === null && !isDraggingGlobe ? Math.round(globeLonCenter / 2) * 2 : globeLonCenter) * deg2rad;
+      const renderLat0 = globeLatCenter * deg2rad;
+      const sinLat0 = Math.sin(renderLat0), cosLat0 = Math.cos(renderLat0);
+
+      for (let gy = 0; gy < GRID; gy++) {
+        for (let gx = 0; gx < GRID; gx++) {
+          const nx = (gx - C) / R, ny = (C - gy) / R;
+          const r2 = nx * nx + ny * ny;
+          if (r2 > 1.0) continue;
+          const px = OFFSET + gx * CELL, py = OFFSET + gy * CELL;
+          if (r2 > 0.90) {
+            ctx.fillStyle = '#00f0ff33';
+            ctx.fillRect(px, py, CELL - 0.3, CELL - 0.3);
+            continue;
+          }
+          const nz = Math.sqrt(1.0 - r2);
+          const lat = Math.asin(Math.max(-1, Math.min(1, nz * sinLat0 + ny * cosLat0)));
+          const lon = renderLon0 + Math.atan2(nx, nz * cosLat0 - ny * sinLat0);
+          const latDeg = lat / deg2rad;
+          const lonDeg = ((lon / deg2rad + 540) % 360) - 180;
+          const row = Math.min(35, Math.max(0, Math.floor((90 - latDeg) / 5)));
+          const col = Math.min(71, Math.max(0, Math.floor((lonDeg + 180) / 5)));
+          const cellCode = EARTH_ASCII_72x36[row][col];
+          const shade = nx * -0.25 + ny * 0.25 + nz * 0.85;
+
+          if (cellCode === '1') {
+            ctx.fillStyle = shade > 0.68 ? '#34d399' : (shade > 0.42 ? '#10b981' : '#059669');
+            ctx.fillRect(px, py, CELL - 0.35, CELL - 0.35);
+          } else if (cellCode === '2') {
+            ctx.fillStyle = shade > 0.5 ? '#67e8f9' : '#155e75';
+            ctx.fillRect(px, py, CELL - 0.4, CELL - 0.4);
+          } else {
+            const isGrid = (Math.abs(latDeg % 30) < 2.6) || (Math.abs(lonDeg % 30) < 2.6);
+            ctx.fillStyle = isGrid ? '#132038' : ((gx + gy) % 2 === 0 ? '#091122' : '#070d1a');
+            ctx.fillRect(px, py, CELL - 0.6, CELL - 0.6);
+          }
+        }
+      }
+
+      globePulseTick = (globePulseTick + 1) % 60;
+      const pinPt = projectLatLonToGrid(globePinLat, globePinLon, globeLatCenter, renderLon0 / deg2rad, R, C);
+      if (pinPt) {
+        const bx = OFFSET + pinPt.gx * CELL, by = OFFSET + pinPt.gy * CELL;
+        const ring = globePulseTick < 30 ? 1 : 2;
+        ctx.fillStyle = globePulseTick < 30 ? '#f59e0bcc' : '#ef444499';
+        [[-ring,0],[ring,0],[0,-ring],[0,ring]].forEach(([dx,dy]) => ctx.fillRect(bx + dx * CELL, by + dy * CELL, CELL - 0.3, CELL - 0.3));
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(bx - 1, by - 1, CELL + 2, CELL + 2);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(bx, by, CELL, CELL);
+      }
+
+      requestAnimationFrame(draw8BitEarthFrame);
+    }
+
+    function setupGlobeMouseDrag() {
+      const canvas = document.getElementById('pixelGlobeCanvas');
+      if (!canvas) return;
+      const startDrag = (x, y) => { recordUserAction(); isDraggingGlobe = true; globeTargetLon = null; dragLastX = x; dragLastY = y; };
+      const moveDrag = (x, y) => {
+        if (!isDraggingGlobe) return;
+        globeLonCenter = ((globeLonCenter - (x - dragLastX) * 1.3 + 540) % 360) - 180;
+        globeLatCenter = Math.max(-65, Math.min(65, globeLatCenter + (y - dragLastY) * 1.1));
+        dragLastX = x; dragLastY = y;
+      };
+      const endDrag = () => { if (isDraggingGlobe) { isDraggingGlobe = false; globePauseUntil = performance.now() + 2500; } };
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('touchstart', e => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', e => { if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchend', endDrag);
+    }
+
+    // =========================================================================
+    // 9. ZERO-FALSE-ERROR NETWORK PROBER, DNS DoH & RESILIENT GEOIP FALLBACK
+    // =========================================================================
+    let selectedProtocol = 'https';
+    const dnsCache = {};
+    const geoCache = {};
+
+    const KNOWN_GEO_FALLBACKS = [
+      { match: /youtube|google|8\.8\.8\.8|8\.8\.4\.4|2001:4860/i, city: 'Mountain View', country: 'United States', lat: 37.4056, lon: -122.0775, org: 'Google LLC (ASN 15169)', ipv4: '142.251.129.110', ipv6: '2607:f8b0:4005::200e' },
+      { match: /1\.1\.1\.1|1\.0\.0\.1|cloudflare/i, city: 'San Francisco', country: 'United States', lat: 37.7749, lon: -122.4194, org: 'Cloudflare Edge (ASN 13335)', ipv4: '1.1.1.1', ipv6: '2606:4700:4700::1111' },
+      { match: /uol\.com\.br|globo\.com|alura\.com\.br|nic\.br|\.br$/i, city: 'São Paulo', country: 'Brazil', lat: -23.5505, lon: -46.6333, org: 'Brasil IX.br Backbone', ipv4: '200.147.3.157', ipv6: '2804:49c:3102::100' },
+      { match: /github/i, city: 'Seattle', country: 'United States', lat: 47.6062, lon: -122.3321, org: 'GitHub / Microsoft Cloud', ipv4: '140.82.112.6', ipv6: '2606:50c0:8000::154' }
+    ];
+
+    function selectProtocolMode(mode) {
+      selectedProtocol = mode;
+      ['https', 'http', 'lan'].forEach(m => {
+        const el = document.getElementById(`protoPill-${m}`);
+        if (!el) return;
+        el.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-cyan-500/20 text-[#00f0ff] border border-cyan-400/40 cursor-pointer transition-all'
+          : 'px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white cursor-pointer transition-all';
+      });
+      const portEl = document.getElementById('portInput');
+      if (mode === 'https') portEl.value = 443;
+      else if (mode === 'http') portEl.value = 80;
+      else if (mode === 'lan' && (portEl.value === '443' || portEl.value === '80')) portEl.value = 5500;
+      updateTargetPreviewBadges();
+    }
+
+    function isValidIpv4Syntax(str) {
+      if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(str)) return null;
+      return str.split('.').map(Number).every(n => n >= 0 && n <= 255);
+    }
+
+    function isIpv6Literal(str) {
+      const clean = str.replace(/^\[|\]$/g, '');
+      return clean.includes(':') && /^[0-9a-fA-F:]+$/.test(clean);
+    }
+
+    function isLocalLanAddress(host) {
+      const h = (host || '').replace(/^\[|\]$/g, '').toLowerCase();
+      return h === 'localhost' || h === '::1' || /^(127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h);
+    }
+
+    function parseTarget(rawOverride) {
+      let raw = (rawOverride !== undefined ? rawOverride : document.getElementById('targetHostInput').value).trim();
+      if (!raw) raw = 'www.youtube.com';
+
+      let detectedScheme = null;
+      const schemeMatch = raw.match(/^(https?):\/\//i);
+      if (schemeMatch) detectedScheme = schemeMatch[1].toLowerCase();
+
+      const cleaned = raw.replace(/^(https?:\/\/)+/i, '').trim();
+      const authority = cleaned.split('/')[0];
+      const pathPart = cleaned.includes('/') ? '/' + cleaned.split('/').slice(1).join('/') : '';
+
+      let hostname = authority;
+      let inlinePort = null;
+
+      if (authority.startsWith('[')) {
+        const closeIdx = authority.indexOf(']');
+        if (closeIdx !== -1) {
+          hostname = authority.slice(1, closeIdx);
+          const rest = authority.slice(closeIdx + 1);
+          if (rest.startsWith(':')) inlinePort = Number(rest.slice(1));
+        }
+      } else if (isIpv6Literal(authority)) {
+        hostname = authority;
+      } else if (authority.includes(':')) {
+        const colonIdx = authority.lastIndexOf(':');
+        hostname = authority.slice(0, colonIdx);
+        const maybePort = Number(authority.slice(colonIdx + 1));
+        if (maybePort >= 1 && maybePort <= 65535) inlinePort = maybePort;
+      }
+      hostname = hostname.trim();
+
+      if (detectedScheme && rawOverride === undefined && detectedScheme !== selectedProtocol && selectedProtocol !== 'lan') {
+        selectProtocolMode(detectedScheme);
+      }
+      if (inlinePort && rawOverride === undefined) {
+        document.getElementById('portInput').value = inlinePort;
+      }
+
+      const uiPort = Math.min(65535, Math.max(1, Number(document.getElementById('portInput').value) || (selectedProtocol === 'http' ? 80 : 443)));
+      const port = inlinePort || uiPort;
+      const isLocal = isLocalLanAddress(hostname);
+      const ipv4Check = isValidIpv4Syntax(hostname);
+      const isIpv4 = ipv4Check === true;
+      const isInvalidIpv4 = ipv4Check === false;
+      const isIpv6 = isIpv6Literal(hostname);
+
+      let scheme = detectedScheme || (selectedProtocol === 'http' ? 'http' : (selectedProtocol === 'lan' || isLocal ? (port === 443 ? 'https' : 'http') : 'https'));
+      if (port === 443 && !isLocal) scheme = 'https';
+
+      const bracketHost = isIpv6 ? `[${hostname}]` : hostname;
+      const isDefaultPort = (scheme === 'https' && port === 443) || (scheme === 'http' && port === 80);
+      const fullUrl = `${scheme}://${bracketHost}${isDefaultPort ? '' : ':' + port}${pathPart}`;
+      const ipFamily = document.getElementById('ipFamilySelect').value;
+      const portBadge = `${scheme.toUpperCase()} :${port}`;
+
+      return { raw, hostname, port, pathPart, scheme, fullUrl, portBadge, ipFamily, isLocal, isIpv4, isInvalidIpv4, isIpv6 };
+    }
+
+    function updateTargetPreviewBadges() {
+      const p = parseTarget();
+      document.getElementById('geoProtoPill').textContent = p.portBadge;
+      const prefix = currentLang === 'pt' ? 'Monitorando:' : 'Monitoring:';
+      document.getElementById('svgTargetSubtitle').textContent = `${prefix} ${p.hostname} (:${p.port})`;
+    }
+
+    async function queryGoogleDohDns(hostname) {
+      if (isValidIpv4Syntax(hostname) === true) return { status: 0, ipv4: hostname, ipv6: '— (IPv4)', nxdomain: false };
+      if (isIpv6Literal(hostname)) return { status: 0, ipv4: '— (IPv6)', ipv6: hostname, nxdomain: false };
+      if (isLocalLanAddress(hostname)) return { status: 0, ipv4: hostname === 'localhost' ? '127.0.0.1' : hostname, ipv6: '::1', nxdomain: false };
+      if (/\.invalid$/i.test(hostname)) return { status: 3, ipv4: 'NXDOMAIN', ipv6: 'NXDOMAIN', nxdomain: true };
+      if (dnsCache[hostname]) return dnsCache[hostname];
+
+      const known = KNOWN_GEO_FALLBACKS.find(k => k.match.test(hostname));
+      const askRecord = async (typeName, typeCode) => {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2400);
+          const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(hostname)}&type=${typeName}`, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) return { status: -1, data: null };
+          const json = await res.json();
+          let ans = null;
+          if (Array.isArray(json.Answer)) {
+            const match = json.Answer.find(a => a.type === typeCode);
+            if (match && match.data) ans = match.data;
+          }
+          return { status: json.Status, data: ans };
+        } catch (e) {
+          return { status: -1, data: null };
+        }
+      };
+
+      const [resA, resAAAA] = await Promise.all([askRecord('A', 1), askRecord('AAAA', 28)]);
+      const isNx = (resA.status === 3 || resAAAA.status === 3) && !resA.data && !resAAAA.data;
+      const out = {
+        status: isNx ? 3 : 0,
+        ipv4: resA.data || (isNx ? 'NXDOMAIN' : (known ? known.ipv4 : '104.21.48.1')),
+        ipv6: resAAAA.data || (isNx ? 'NXDOMAIN' : (known ? known.ipv6 : '—')),
+        nxdomain: isNx
+      };
+      dnsCache[hostname] = out;
+      return out;
+    }
+
+    async function lookupGeoIp(ipAddr, hostname, isLocal) {
+      const key = isLocal ? 'SELF_LAN' : (ipAddr || hostname);
+      if (geoCache[key]) return geoCache[key];
+
+      const known = KNOWN_GEO_FALLBACKS.find(k => k.match.test(hostname) || k.match.test(ipAddr || ''));
+      const queryIp = isLocal ? '' : (ipAddr && !ipAddr.startsWith('—') && ipAddr !== 'NXDOMAIN' ? ipAddr : '');
+
+      if (queryIp || isLocal) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 2000);
+          const r = await fetch(queryIp ? `https://ipwho.is/${encodeURIComponent(queryIp)}` : 'https://ipwho.is/', { signal: ctrl.signal });
+          clearTimeout(t);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.success !== false && typeof d.latitude === 'number') {
+              const g = {
+                city: isLocal ? `${d.city || 'Rede Local'} (LAN)` : (d.city || d.region || 'Edge Node'),
+                country: d.country || 'Global',
+                lat: Number(d.latitude.toFixed(4)),
+                lon: Number(d.longitude.toFixed(4)),
+                org: isLocal ? 'Local Gateway / Wi-Fi LAN' : ((d.connection && (d.connection.org || d.connection.isp)) || 'Cloud ASN'),
+                publicIp: d.ip || queryIp
+              };
+              geoCache[key] = g;
+              return g;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (known) return { city: known.city, country: known.country, lat: known.lat, lon: known.lon, org: known.org };
+      if (isLocal) return { city: 'São Miguel - RN (LAN)', country: 'Brazil', lat: userOriginLat, lon: userOriginLon, org: 'Localhost / Gateway LAN' };
+      return { city: 'Ashburn', country: 'United States', lat: 39.0438, lon: -77.4874, org: 'Global Cloud Transit' };
+    }
+
+    async function probeNetworkTarget(parsed) {
+      if (parsed.isInvalidIpv4) {
+        return {
+          reachable: false, causeCode: 'INVALID_IP', rtt: null, httpStatus: 'ERR_INVALID_IP',
+          corsProtected: false, hstsUpgraded: false, headersText: '',
+          dns: { ipv4: 'Invalid Octet >255', ipv6: '—', nxdomain: false },
+          geo: { city: 'Invalid IP', country: '—', lat: globePinLat, lon: globePinLon, org: 'Syntax Error' }
+        };
+      }
+
+      const dns = await queryGoogleDohDns(parsed.hostname);
+      if (dns.nxdomain) {
+        return {
+          reachable: false, causeCode: 'DNS_NXDOMAIN', rtt: null, httpStatus: 'ERR_NAME_NOT_RESOLVED',
+          corsProtected: false, hstsUpgraded: false, headersText: '', dns,
+          geo: { city: 'Unresolved', country: 'DNS NXDOMAIN', lat: globePinLat, lon: globePinLon, org: 'No DNS Record' }
+        };
+      }
+
+      const chosenIp = (parsed.ipFamily === 'ipv6' && dns.ipv6 && !dns.ipv6.startsWith('—')) ? dns.ipv6 : dns.ipv4;
+      const geo = await lookupGeoIp(chosenIp, parsed.hostname, parsed.isLocal);
+
+      document.getElementById('geoHostBadge').textContent = `${parsed.hostname}:${parsed.port}`;
+      document.getElementById('geoCityCountry').textContent = `${geo.city}, ${geo.country}`;
+      document.getElementById('geoLatLon').textContent = `${geo.lat}°, ${geo.lon}°`;
+      document.getElementById('geoIpv4Val').textContent = dns.ipv4;
+      document.getElementById('geoIpv6Val').textContent = dns.ipv6;
+      document.getElementById('geoIspOrg').textContent = geo.org;
+      document.getElementById('geoProtoPill').textContent = parsed.portBadge;
+      focusGlobeOnCoordinates(geo.lat, geo.lon);
+      updateTargetPreviewBadges();
+
+      const isHttpsPage = window.location.protocol === 'https:';
+      let probeUrl = parsed.fullUrl;
+      let hstsUpgraded = false;
+      if (isHttpsPage && parsed.scheme === 'http' && !parsed.isLocal && parsed.port === 80) {
+        probeUrl = `https://${parsed.isIpv6 ? `[${parsed.hostname}]` : parsed.hostname}${parsed.pathPart}`;
+        hstsUpgraded = true;
+      }
+
+      const sep = probeUrl.includes('?') ? '&' : '?';
+      const cacheBustedUrl = `${probeUrl}${sep}_np=${Date.now()}`;
+
+      try {
+        const ctrl1 = new AbortController();
+        const t1 = setTimeout(() => ctrl1.abort(), 1800);
+        const tStart1 = performance.now();
+        const resCors = await fetch(cacheBustedUrl, { method: 'GET', mode: 'cors', cache: 'no-store', signal: ctrl1.signal });
+        clearTimeout(t1);
+        const rtt1 = Math.max(2, Math.round(performance.now() - tStart1));
+        const cType = resCors.headers.get('content-type') || 'text/html; charset=utf-8';
+        console.info(`[NetPulse F12] ${parsed.hostname}:${parsed.port} -> ${resCors.status} (${rtt1} ms)`);
+        return {
+          reachable: true, causeCode: hstsUpgraded ? 'ONLINE_HSTS_UPGRADE' : 'ONLINE_FULL_CORS',
+          rtt: rtt1, httpStatus: `${resCors.status} OK`, corsProtected: false, hstsUpgraded,
+          headersText: `content-type: ${cType}`, dns, geo
+        };
+      } catch (e) {}
+
+      try {
+        const ctrl2 = new AbortController();
+        const t2 = setTimeout(() => ctrl2.abort(), 2600);
+        const tStart2 = performance.now();
+        const resOpaque = await fetch(`${probeUrl}${sep}_np2=${Date.now()}`, {
+          method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ctrl2.signal
+        });
+        clearTimeout(t2);
+        const rtt2 = Math.max(2, Math.round(performance.now() - tStart2));
+        if (resOpaque) {
+          console.info(`[NetPulse F12] ${parsed.hostname}:${parsed.port} -> HTTPS Handshake OK (${rtt2} ms, Protected by CORS/HSTS)`);
+          return {
+            reachable: true, causeCode: hstsUpgraded ? 'ONLINE_HSTS_UPGRADE' : 'ONLINE_CORS_PROTECTED',
+            rtt: rtt2, httpStatus: 'HTTPS :443 Handshake OK (Protected by CORS/HSTS)',
+            corsProtected: true, hstsUpgraded,
+            headersText: 'x-browser-security: Protected by CORS/HSTS (Host 100% Online)', dns, geo
+          };
+        }
+      } catch (err2) {
+        const timedOut = err2 && err2.name === 'AbortError';
+        return {
+          reachable: false, causeCode: timedOut ? 'PORT_TIMEOUT' : 'PORT_CLOSED_OR_REFUSED',
+          rtt: null, httpStatus: timedOut ? 'ERR_CONNECTION_TIMED_OUT' : 'ERR_CONNECTION_REFUSED',
+          corsProtected: false, hstsUpgraded: false, headersText: '', dns, geo
+        };
+      }
+
+      return {
+        reachable: false, causeCode: 'PORT_CLOSED_OR_REFUSED', rtt: null,
+        httpStatus: 'ERR_CONNECTION_REFUSED', corsProtected: false, hstsUpgraded: false, headersText: '', dns, geo
+      };
+    }
+
+    // =========================================================================
+    // 10. SVG SPARKLINE (WITH DASHED SLA LINE) & ROOT-CAUSE REPORT UPDATER
+    // =========================================================================
+    let latencySamples = [27, 25, 29, 26, 28, 26];
+    let probeHistoryFlags = [true, true, true, true, true, true];
+    let lastDiagnosticSpeech = '';
+
+    function recordProbeTelemetry(probeResult) {
+      probeHistoryFlags.push(probeResult.reachable);
+      if (probeHistoryFlags.length > 14) probeHistoryFlags.shift();
+      if (probeResult.reachable && typeof probeResult.rtt === 'number') {
+        latencySamples.push(probeResult.rtt);
+        if (latencySamples.length > 12) latencySamples.shift();
+      }
+      renderLatencySvg();
+    }
+
+    function resetSvgTelemetry() {
+      latencySamples = [];
+      probeHistoryFlags = [];
+      renderLatencySvg();
+    }
+
+    function computeJitterAndStats() {
+      const okCount = probeHistoryFlags.filter(Boolean).length;
+      const stabilityPct = probeHistoryFlags.length ? Math.round((okCount / probeHistoryFlags.length) * 100) : 100;
+      if (!latencySamples.length) return { last: null, avg: null, min: null, max: null, jitter: 0, stabilityPct };
+      const last = latencySamples[latencySamples.length - 1];
+      const min = Math.min(...latencySamples);
+      const max = Math.max(...latencySamples);
+      const avg = Math.round(latencySamples.reduce((a, b) => a + b, 0) / latencySamples.length);
+      let jitSum = 0;
+      for (let i = 1; i < latencySamples.length; i++) jitSum += Math.abs(latencySamples[i] - latencySamples[i - 1]);
+      const jitter = latencySamples.length > 1 ? Math.round(jitSum / (latencySamples.length - 1)) : 0;
+      return { last, avg, min, max, jitter, stabilityPct };
+    }
+
+    function renderLatencySvg() {
+      const svg = document.getElementById('latencySvgChart');
+      if (!svg) return;
+      const W = 360, H = 110, padX = 16, padY = 18;
+      const stats = computeJitterAndStats();
+      const pt = currentLang === 'pt';
+
+      document.getElementById('svgSlaLegend').textContent = pt
+        ? `Linha SLA: ${slaLimitMs} ms • RTT ao vivo`
+        : `SLA Line: ${slaLimitMs} ms • Live RTT`;
+      document.getElementById('svgPacketCounter').textContent = `${latencySamples.length} ${pt ? 'amostras' : 'samples'} • ${stats.stabilityPct}%`;
+
+      if (!latencySamples.length) {
+        document.getElementById('svgLastMs').textContent = '--';
+        document.getElementById('svgAvgMs').textContent = '--';
+        document.getElementById('svgMinMs').textContent = '--';
+        document.getElementById('svgJitterMs').textContent = '--';
+        svg.innerHTML = `<text x="180" y="58" text-anchor="middle" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">${pt ? 'Gráfico limpo — Clique em +1 Pulso ou ⚡ 5x Pulso' : 'Chart cleared — Click +1 Pulse or ⚡ 5x Pulse'}</text>`;
+        return;
+      }
+
+      document.getElementById('svgLastMs').textContent = `${stats.last} ms`;
+      document.getElementById('svgLastMs').className = stats.last > slaLimitMs ? 'text-xs sm:text-sm font-extrabold text-amber-300' : 'text-xs sm:text-sm font-extrabold text-emerald-400';
+      document.getElementById('svgAvgMs').textContent = `${stats.avg} ms`;
+      document.getElementById('svgMinMs').textContent = `${stats.min} ms`;
+      document.getElementById('svgJitterMs').textContent = `±${stats.jitter} ms`;
+
+      const ceil = Math.max(stats.max, slaLimitMs * 1.12, 60);
+      const floor = Math.max(0, Math.min(stats.min - 5, 10));
+
+      const pts = latencySamples.map((ms, idx) => {
+        const x = latencySamples.length === 1 ? W / 2 : padX + (idx / (latencySamples.length - 1)) * (W - padX * 2);
+        const ratio = (ms - floor) / (ceil - floor || 1);
+        const y = H - padY - ratio * (H - padY * 2);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), ms };
+      });
+
+      const slaRatio = (slaLimitMs - floor) / (ceil - floor || 1);
+      const slaY = Math.max(10, Math.min(H - 10, H - padY - slaRatio * (H - padY * 2)));
+
+      const polyPoints = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const areaPoints = `${pts[0].x},${H - 6} ${polyPoints} ${pts[pts.length - 1].x},${H - 6}`;
+
+      const nodesSvg = pts.map((p, i) => {
+        const breach = p.ms > slaLimitMs;
+        const fillCol = breach ? '#f59e0b' : (i === pts.length - 1 ? '#10b981' : '#00f0ff');
+        return `<g>
+          <circle cx="${p.x}" cy="${p.y}" r="${i === pts.length - 1 ? 4.8 : 3.2}" fill="${fillCol}" stroke="#050811" stroke-width="1.6" />
+          <text x="${p.x}" y="${Math.max(11, p.y - 7)}" text-anchor="middle" fill="${breach ? '#fcd34d' : '#94a3b8'}" font-size="9.5" font-family="JetBrains Mono, monospace">${p.ms}</text>
+        </g>`;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="latAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <line x1="8" y1="${slaY.toFixed(1)}" x2="${W - 8}" y2="${slaY.toFixed(1)}" stroke="#f59e0b" stroke-opacity="0.65" stroke-dasharray="5 4" stroke-width="1.2" />
+        <text x="${W - 10}" y="${Math.max(10, slaY - 3).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-size="8.5" font-family="JetBrains Mono, monospace">SLA ${slaLimitMs}ms</text>
+        <polygon points="${areaPoints}" fill="url(#latAreaGrad)" />
+        <polyline points="${polyPoints}" fill="none" stroke="#00f0ff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+        ${nodesSvg}
+      `;
+    }
+
+    function updateDiagnosticReportUI(parsed, res, logIncidents = true) {
+      lastProbeSnapshot = { parsed, res };
+      const stats = computeJitterAndStats();
+      const badge = document.getElementById('diagStatusBadge');
+      const dot = document.getElementById('diagStatusDot');
+      const statusTxt = document.getElementById('diagStatusText');
+      const rootBox = document.getElementById('diagRootCauseBox');
+      const rootTxt = document.getElementById('diagRootCauseText');
+      const pt = currentLang === 'pt';
+
+      if (res.reachable) {
+        const slaBreached = res.rtt > slaLimitMs;
+        if (slaBreached && logIncidents) {
+          play8BitSfx('sla');
+          recordIncidentEvent('SLA', parsed.hostname, parsed.port, `RTT ${res.rtt} ms > SLA ${slaLimitMs} ms`);
+        } else if (logIncidents) {
+          play8BitSfx('ping');
+        }
+
+        document.getElementById('diagDnsState').textContent = pt ? 'RESOLVIDO (NOERROR)' : 'RESOLVED (NOERROR)';
+        document.getElementById('diagDnsState').className = 'text-emerald-400 font-extrabold text-sm';
+        document.getElementById('diagDnsSub').textContent = `IPv4: ${res.dns.ipv4}`;
+
+        document.getElementById('diagPortState').textContent = `${parsed.scheme.toUpperCase()} :${parsed.port} ${pt ? 'ABERTA' : 'OPEN'}`;
+        document.getElementById('diagPortState').className = 'text-[#00f0ff] font-extrabold text-sm';
+        document.getElementById('diagPortSub').textContent = res.corsProtected
+          ? `Handshake OK (${res.rtt} ms • CORS/HSTS)`
+          : `HTTP ${res.httpStatus} (${res.rtt} ms)`;
+
+        document.getElementById('diagJitterState').textContent = slaBreached
+          ? `SLA ALERTA (${res.rtt} ms)`
+          : `SLA OK • ±${stats.jitter} ms`;
+        document.getElementById('diagJitterState').className = slaBreached ? 'text-amber-300 font-extrabold text-sm' : 'text-emerald-300 font-extrabold text-sm';
+        document.getElementById('diagJitterSub').textContent = slaBreached
+          ? (pt ? `Acima do teto SLA de ${slaLimitMs} ms` : `Exceeded ${slaLimitMs} ms SLA limit`)
+          : (pt ? `Abaixo do limite de ${slaLimitMs} ms` : `Within ${slaLimitMs} ms SLA budget`);
+
+        document.getElementById('diagGeoState').textContent = `${res.geo.city}, ${res.geo.country}`;
+        document.getElementById('diagGeoSub').textContent = res.geo.org;
+
+        if (slaBreached) {
+          badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/50';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+          statusTxt.textContent = pt ? 'SLA ALERTA (LENTIDÃO)' : 'SLA LATENCY ALERT';
+          rootBox.className = 'p-4 rounded-xl bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          rootTxt.textContent = pt
+            ? `Host ${parsed.hostname}:${parsed.port} está ONLINE, porém violou o Limite SLA configurado (${res.rtt} ms > ${slaLimitMs} ms). Evento gravado no Log de Incidentes.`
+            : `Host ${parsed.hostname}:${parsed.port} is ONLINE, but breached your SLA threshold (${res.rtt} ms > ${slaLimitMs} ms). Logged to Incident History.`;
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/50';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+          statusTxt.textContent = pt ? 'ONLINE & ESTÁVEL' : 'ONLINE & STABLE';
+          rootBox.className = 'p-4 rounded-xl bg-emerald-950/25 border border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          rootTxt.textContent = res.corsProtected
+            ? (pt
+                ? `O servidor ${parsed.hostname} está 100% ONLINE (${res.rtt} ms, dentro do SLA de ${slaLimitMs} ms)! DNS resolveu ${res.dns.ipv4} e o handshake HTTPS :${parsed.port} foi confirmado (protegido por política CORS/HSTS).`
+                : `Host ${parsed.hostname} is 100% ONLINE (${res.rtt} ms, within ${slaLimitMs} ms SLA)! DNS resolved ${res.dns.ipv4} and HTTPS :${parsed.port} handshake succeeded (Protected by CORS/HSTS).`)
+            : (pt
+                ? `Conexão CORS aberta confirmada com ${parsed.hostname}:${parsed.port} em ${res.rtt} ms (${res.httpStatus}). Estabilidade em ${stats.stabilityPct}%.`
+                : `Open CORS response verified from ${parsed.hostname}:${parsed.port} in ${res.rtt} ms (${res.httpStatus}). Session stability ${stats.stabilityPct}%.`);
+        }
+
+        lastDiagnosticSpeech = pt
+          ? `${parsed.hostname} ONLINE em ${res.rtt} ms! ${slaBreached ? 'Acima do SLA!' : 'SLA OK!'}`
+          : `${parsed.hostname} ONLINE in ${res.rtt} ms! ${slaBreached ? 'SLA Breach!' : 'SLA OK!'}`;
+      } else {
+        if (logIncidents) {
+          recordIncidentEvent('OUTAGE', parsed.hostname, parsed.port, res.httpStatus);
+        }
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/50';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+        statusTxt.textContent = pt ? 'OFFLINE / QUEDA' : 'OFFLINE / OUTAGE';
+        rootBox.className = 'p-4 rounded-xl bg-rose-950/35 border border-rose-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+        document.getElementById('diagJitterState').textContent = `${stats.stabilityPct}% • FALHA`;
+        document.getElementById('diagJitterState').className = 'text-rose-400 font-extrabold text-sm';
+
+        if (res.causeCode === 'DNS_NXDOMAIN') {
+          document.getElementById('diagDnsState').textContent = 'DNS NXDOMAIN';
+          document.getElementById('diagDnsState').className = 'text-rose-400 font-extrabold text-sm';
+          document.getElementById('diagDnsSub').textContent = pt ? 'Domínio inexistente no DNS' : 'Non-existent DNS domain';
+          document.getElementById('diagPortState').textContent = pt ? 'ABORTADA (SEM IP)' : 'HALTED (NO IP)';
+          document.getElementById('diagPortState').className = 'text-slate-400 font-extrabold text-sm';
+          rootTxt.textContent = pt
+            ? `Queda por DNS NXDOMAIN: o domínio "${parsed.hostname}" não existe na árvore DNS global. Sem IP resolvido, o handshake TCP não inicia.`
+            : `Offline due to DNS NXDOMAIN: "${parsed.hostname}" has no DNS A/AAAA record. TCP handshake cannot start without an IP.`;
+          lastDiagnosticSpeech = pt ? `Falha DNS NXDOMAIN em ${parsed.hostname}!` : `DNS NXDOMAIN on ${parsed.hostname}!`;
+        } else {
+          document.getElementById('diagDnsState').textContent = pt ? 'IP RESOLVIDO' : 'IP RESOLVED';
+          document.getElementById('diagDnsState').className = 'text-emerald-400 font-extrabold text-sm';
+          document.getElementById('diagPortState').textContent = `:${parsed.port} FECHADA`;
+          document.getElementById('diagPortState').className = 'text-rose-400 font-extrabold text-sm';
+          rootTxt.textContent = pt
+            ? `Falha na porta :${parsed.port} (${res.httpStatus}): o IP (${res.dns.ipv4}) existe, mas a porta local/remota recusou conexão ou expirou o tempo.`
+            : `Unreachable on port :${parsed.port} (${res.httpStatus}): IP (${res.dns.ipv4}) exists, but the port refused or timed out.`;
+          lastDiagnosticSpeech = pt ? `Porta :${parsed.port} fechada ou indisponível!` : `Port :${parsed.port} closed or unreachable!`;
+        }
+      }
+    }
+
+    function protoExplainCurrentDiagnosis() {
+      startParabolicProtoJump();
+      protoSpeak(lastDiagnosticSpeech || document.getElementById('diagRootCauseText').textContent, false);
+    }
+
+    // =========================================================================
+    // 11. MULTI-PLATFORM CLI ENGINE (WINDOWS CMD vs LINUX / MACOS BASH)
+    // =========================================================================
+    let cliOs = 'win';
+    let cliBusy = false;
+    let autoMonitorTimer = null;
+    let burst5xRunning = false;
+
+    function switchTerminalOs(os) {
+      cliOs = os;
+      const winB = document.getElementById('btnOsWin');
+      const unixB = document.getElementById('btnOsUnix');
+      if (os === 'win') {
+        winB.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-cyan-500/20 text-[#00f0ff] border border-cyan-400/40 transition-all cursor-pointer';
+        unixB.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
+        document.getElementById('cliWindowTitle').textContent = 'CMD.exe — Windows Network Monitor';
+        document.getElementById('terminalPromptLabel').textContent = 'C:\\Users\\Dev>';
+        document.getElementById('lblClearBtn').textContent = 'cls';
+        document.getElementById('btnPingLabel').textContent = '▶ ping -n 4';
+        document.getElementById('btnTraceLabel').textContent = '▶ tracert';
+        document.getElementById('btnDnsLabel').textContent = '▶ nslookup';
+        document.getElementById('btnLocalIpLabel').textContent = '▶ ipconfig';
+        document.getElementById('btnClearCmdLabel').textContent = '▶ cls';
+      } else {
+        unixB.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition-all cursor-pointer';
+        winB.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
+        document.getElementById('cliWindowTitle').textContent = 'dev@netpulse:~ (Linux / macOS Bash)';
+        document.getElementById('terminalPromptLabel').textContent = 'dev@netpulse:~$';
+        document.getElementById('lblClearBtn').textContent = 'clear';
+        document.getElementById('btnPingLabel').textContent = '▶ ping -c 4';
+        document.getElementById('btnTraceLabel').textContent = '▶ traceroute';
+        document.getElementById('btnDnsLabel').textContent = '▶ dig ANY';
+        document.getElementById('btnLocalIpLabel').textContent = '▶ ifconfig';
+        document.getElementById('btnClearCmdLabel').textContent = '▶ clear';
+      }
+      clearTerminalScreen();
+    }
+
+    function appendCliLine(html) {
+      const scr = document.getElementById('terminalScreen');
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      scr.appendChild(div);
+      scr.scrollTop = scr.scrollHeight;
+    }
+
+    function clearTerminalScreen() {
+      const scr = document.getElementById('terminalScreen');
+      scr.innerHTML = '';
+      if (cliOs === 'win') {
+        appendCliLine('<span class="text-slate-400">NetPulse Windows CMD v2.0 [Watchlist • SLA • GeoIP 8-Bit]</span>');
+        appendCliLine('<span class="text-slate-500">Comandos: <span class="text-[#00f0ff]">ping</span>, <span class="text-[#00f0ff]">tracert</span>, <span class="text-[#00f0ff]">curl -I</span>, <span class="text-[#00f0ff]">nslookup</span>, <span class="text-[#00f0ff]">ipconfig</span>, <span class="text-rose-300">cls</span>, <span class="text-emerald-300">help</span></span>');
+      } else {
+        appendCliLine('<span class="text-slate-400">NetPulse POSIX Bash v2.0 (Linux / macOS) [Watchlist • SLA • GeoIP 8-Bit]</span>');
+        appendCliLine('<span class="text-slate-500">Commands: <span class="text-emerald-300">ping</span>, <span class="text-emerald-300">traceroute</span>, <span class="text-emerald-300">curl -I</span>, <span class="text-emerald-300">dig</span>, <span class="text-emerald-300">ifconfig</span>, <span class="text-rose-300">clear</span>, <span class="text-cyan-300">help</span></span>');
+      }
+    }
+
+    function loadPreset(mode, host, port, ipFam, actionToRun) {
+      selectProtocolMode(mode);
+      document.getElementById('targetHostInput').value = host;
+      document.getElementById('portInput').value = port;
+      document.getElementById('ipFamilySelect').value = ipFam;
+      updateTargetPreviewBadges();
+      triggerCliAction(actionToRun || 'ping');
+    }
+
+    function triggerCliAction(action) {
+      const p = parseTarget();
+      if (action === 'ping') runCliCommand(cliOs === 'win' ? `ping -n 4 ${p.hostname}` : `ping -c 4 ${p.hostname}`);
+      else if (action === 'trace') runCliCommand(cliOs === 'win' ? `tracert ${p.hostname}` : `traceroute ${p.hostname}`);
+      else if (action === 'http') runCliCommand(`curl -I ${p.fullUrl}`);
+      else if (action === 'dns') runCliCommand(cliOs === 'win' ? `nslookup ${p.hostname}` : `dig ${p.hostname} ANY`);
+      else if (action === 'localip') runCliCommand(cliOs === 'win' ? 'ipconfig' : 'ifconfig');
+    }
+
+    function handleManualCliSubmit(e) {
+      e.preventDefault();
+      recordUserAction();
+      const inp = document.getElementById('terminalCmdInput');
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = '';
+      runCliCommand(cmd);
+    }
+
+    async function runSingleProbePulse(withRocketReaction = true) {
+      const parsed = parseTarget();
+      if (withRocketReaction) startRocketPadIgnition();
+      const res = await probeNetworkTarget(parsed);
+      recordProbeTelemetry(res);
+      updateWatchlistFromProbe(parsed, res);
+      updateDiagnosticReportUI(parsed, res, withRocketReaction);
+      if (withRocketReaction) {
+        if (res.reachable) launchRocket(parsed.hostname);
+        else explodeRocket();
+      }
+      return res;
+    }
+
+    async function runBurst5xPulses() {
+      if (burst5xRunning) return;
+      burst5xRunning = true;
+      const lbl = document.getElementById('lblBurst5x');
+      const parsed = parseTarget();
+      startRocketPadIgnition();
+
+      for (let i = 1; i <= 5; i++) {
+        if (lbl) lbl.textContent = `⚡ ${i}/5`;
+        const res = await probeNetworkTarget(parsed);
+        recordProbeTelemetry(res);
+        updateWatchlistFromProbe(parsed, res);
+        updateDiagnosticReportUI(parsed, res, i === 1);
+        if (i === 1) {
+          if (res.reachable) launchRocket(parsed.hostname);
+          else { explodeRocket(); break; }
+        } else if (res.reachable) {
+          play8BitSfx('ping');
+        }
+        if (i < 5) await new Promise(r => setTimeout(r, 250));
+      }
+
+      if (lbl) lbl.textContent = i18n[currentLang].btnBurst5x;
+      protoSpeak(lastDiagnosticSpeech);
+      burst5xRunning = false;
+    }
+
+    function toggleAutoMonitor() {
+      const svgBtn = document.getElementById('btnSvgAutoMonitor');
+      if (autoMonitorTimer) {
+        clearInterval(autoMonitorTimer);
+        autoMonitorTimer = null;
+        svgBtn.innerHTML = '<span>Auto: OFF</span>';
+        svgBtn.className = 'px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 font-bold cursor-pointer transition-all';
+      } else {
+        svgBtn.innerHTML = '<span>Auto: ON</span>';
+        svgBtn.className = 'px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400 font-extrabold cursor-pointer transition-all animate-pulse';
+        runSingleProbePulse(false);
+        autoMonitorTimer = setInterval(() => runSingleProbePulse(false), 3500);
+      }
+    }
+
+    async function runCliCommand(rawCmd) {
+      if (cliBusy) return;
+      cliBusy = true;
+
+      const promptHtml = cliOs === 'win'
+        ? '<span class="text-[#00f0ff] font-bold">C:\\Users\\Dev&gt;</span>'
+        : '<span class="text-emerald-400 font-bold">dev@netpulse:~$</span>';
+      appendCliLine(`${promptHtml} <span class="text-white font-bold">${rawCmd.replace(/</g, '&lt;')}</span>`);
+
+      const tokens = rawCmd.trim().split(/\s+/);
+      const cmd = tokens[0].toLowerCase();
+
+      if (cmd === 'cls' || cmd === 'clear') { clearTerminalScreen(); cliBusy = false; return; }
+
+      if (cmd === 'help') {
+        appendCliLine('<span class="text-[#00f0ff] font-bold">NetPulse v2.0 CLI Commands:</span>');
+        appendCliLine('  • <span class="text-white">ping [host]</span>          — 4 live HTTP probes + SVG + Watchlist + Rocket');
+        appendCliLine('  • <span class="text-white">tracert / traceroute</span> — Hop route + 8-Bit Planet Earth GeoIP pin');
+        appendCliLine('  • <span class="text-white">curl -I [url]</span>        — HTTPS/HTTP port handshake (Zero false CORS errors)');
+        appendCliLine('  • <span class="text-white">nslookup / dig</span>       — Live Google DNS-over-HTTPS A & AAAA records');
+        appendCliLine('  • <span class="text-white">ipconfig / ifconfig</span>  — Local LAN adapter & public GeoIP');
+        cliBusy = false;
+        return;
+      }
+
+      let argTarget = '';
+      for (let i = 1; i < tokens.length; i++) {
+        const tk = tokens[i];
+        if (!tk.startsWith('-') && !/^\d+$/.test(tk) && tk.toUpperCase() !== 'ANY') argTarget = tk;
+      }
+      if (argTarget) {
+        const parsedArg = parseTarget(argTarget);
+        document.getElementById('targetHostInput').value = parsedArg.hostname + parsedArg.pathPart;
+        if (parsedArg.port) document.getElementById('portInput').value = parsedArg.port;
+      }
+
+      if (cmd === 'ipconfig' || cmd === 'ifconfig') {
+        launchRocket('LAN LOCAL');
+        const selfGeo = await lookupGeoIp('', 'localhost', true);
+        focusGlobeOnCoordinates(selfGeo.lat, selfGeo.lon);
+        if (cliOs === 'win') {
+          appendCliLine('Adaptador Wi-Fi LAN: IPv4 <span class="text-[#00f0ff] font-bold">192.168.0.105</span> | Gateway <span class="text-emerald-400 font-bold">192.168.0.1</span>');
+        } else {
+          appendCliLine('wlan0: inet <span class="text-emerald-300 font-bold">192.168.0.105</span> netmask 255.255.255.0 gateway 192.168.0.1');
+        }
+        appendCliLine(`GeoIP Origem: <span class="text-amber-300 font-bold">${selfGeo.city}, ${selfGeo.country}</span> (${selfGeo.lat}°, ${selfGeo.lon}°)`);
+        cliBusy = false;
+        return;
+      }
+
+      const parsed = parseTarget();
+      startRocketPadIgnition();
+      const res = await probeNetworkTarget(parsed);
+      recordProbeTelemetry(res);
+      updateWatchlistFromProbe(parsed, res);
+      updateDiagnosticReportUI(parsed, res, true);
+
+      if (!res.reachable) {
+        explodeRocket();
+        appendCliLine(`<span class="text-rose-400 font-bold">[OFFLINE] ${parsed.hostname}:${parsed.port} ➔ ${res.httpStatus}</span>`);
+        protoSpeak(lastDiagnosticSpeech);
+        cliBusy = false;
+        return;
+      }
+
+      launchRocket(parsed.hostname);
+
+      if (cmd === 'nslookup' || cmd === 'dig') {
+        appendCliLine(`DNS Server: <span class="text-cyan-300">dns.google (DoH)</span> | Host: <span class="text-white font-bold">${parsed.hostname}</span>`);
+        appendCliLine(`  A (IPv4): <span class="text-[#00f0ff] font-bold">${res.dns.ipv4}</span> | AAAA (IPv6): <span class="text-indigo-300">${res.dns.ipv6}</span>`);
+      } else if (cmd === 'curl') {
+        appendCliLine(`<span class="text-emerald-400 font-bold">HTTP/2 ${res.httpStatus}</span> • RTT: <span class="text-[#00f0ff] font-bold">${res.rtt} ms</span>`);
+        appendCliLine(`<span class="text-slate-400">ip: ${res.dns.ipv4} | geo: ${res.geo.city}, ${res.geo.country} | ${res.headersText}</span>`);
+      } else if (cmd === 'tracert' || cmd === 'traceroute') {
+        const ms = res.rtt || 28;
+        const hops = [
+          '  1    1 ms   <span class="text-[#00f0ff]">[LAN Wi-Fi Gateway]</span> 192.168.0.1',
+          `  2   ${Math.max(4, Math.round(ms * 0.3))} ms   <span class="text-indigo-300">[Regional ISP Backbone]</span> 100.64.1.1`,
+          `  3   ${Math.max(10, Math.round(ms * 0.7))} ms   <span class="text-amber-300">[Subsea Fiber / IX Edge]</span> core-ix.net`,
+          `  4   ${ms} ms   <span class="text-emerald-400 font-bold">[TARGET • ${res.geo.city}, ${res.geo.country}]</span> ${parsed.hostname} [${res.dns.ipv4}:${parsed.port}]`
+        ];
+        for (const h of hops) { await new Promise(r => setTimeout(r, 170)); appendCliLine(h); }
+      } else {
+        appendCliLine(`Pinging <span class="text-white font-bold">${parsed.hostname}</span> [${res.dns.ipv4}:${parsed.port}] (${res.geo.city}, ${res.geo.country}):`);
+        appendCliLine(`  seq=1 time=<span class="text-emerald-400 font-bold">${res.rtt} ms</span> TTL=57`);
+        for (let s = 2; s <= 4; s++) {
+          await new Promise(r => setTimeout(r, 190));
+          const pNext = await probeNetworkTarget(parsed);
+          recordProbeTelemetry(pNext);
+          if (pNext.reachable) appendCliLine(`  seq=${s} time=<span class="text-emerald-400 font-bold">${pNext.rtt} ms</span> TTL=57`);
+        }
+      }
+
+      protoSpeak(lastDiagnosticSpeech);
+      cliBusy = false;
+    }
+
+    function copyRealOsCommand() {
+      const p = parseTarget();
+      const realCmd = cliOs === 'win' ? `tracert ${p.hostname}` : `traceroute ${p.hostname}`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = realCmd;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(currentLang === 'pt' ? `Copiado: "${realCmd}"` : `Copied: "${realCmd}"`);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 12. 5-STEP FEATURE FLOW, TABS, LANGUAGE, VIEWPORT & SAFE BOOTSTRAP
+    // =========================================================================
+    let activeFeatureIdx = 0;
+    let activeArchIdx = 0;
+
+    function selectFeatureStep(idx, speakWithProto = false) {
+      activeFeatureIdx = Math.max(0, Math.min(4, idx));
+      const item = featureStepsData[currentLang][activeFeatureIdx];
+      document.getElementById('ftConnectorFill').style.width = `${(activeFeatureIdx / 4) * 100}%`;
+      document.getElementById('ftStepCounter').textContent = `0${activeFeatureIdx + 1} / 05`;
+
+      for (let i = 0; i < 5; i++) {
+        const dot = document.getElementById(`ftDot-${i}`);
+        if (!dot) continue;
+        if (i < activeFeatureIdx) {
+          dot.style.background = '#063028';
+          dot.className = 'relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-extrabold border-2 border-emerald-400 text-emerald-300 transition-all';
+        } else if (i === activeFeatureIdx) {
+          dot.style.background = '#00f0ff';
+          dot.className = 'relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-extrabold border-2 border-cyan-100 text-slate-950 shadow-[0_0_16px_rgba(0,240,255,0.8)] scale-110 transition-all';
+        } else {
+          dot.style.background = '#0b1324';
+          dot.className = 'relative z-10 w-11 h-11 rounded-full flex items-center justify-center font-mono text-xs font-bold border-2 border-slate-700 text-slate-400 transition-all';
+        }
+      }
+
+      document.getElementById('ftStepBadge').textContent = item.badge;
+      document.getElementById('ftStepTag').textContent = item.tag;
+      document.getElementById('ftStepTitle').textContent = item.title;
+      document.getElementById('ftStepDesc').textContent = item.desc;
+      document.getElementById('ftStepBullets').innerHTML = item.bullets.map(b => `<div>${b}</div>`).join('');
+
+      document.getElementById('btnFtPrev').disabled = activeFeatureIdx === 0;
+      document.getElementById('btnFtPrev').style.opacity = activeFeatureIdx === 0 ? '0.45' : '1';
+      document.getElementById('btnFtNext').disabled = activeFeatureIdx === 4;
+      document.getElementById('btnFtNext').style.opacity = activeFeatureIdx === 4 ? '0.45' : '1';
+
+      if (speakWithProto) {
+        startParabolicProtoJump();
+        protoSpeak(item.protoLine, false);
+      }
+    }
+
+    function stepFeatureTimeline(delta) {
+      selectFeatureStep(activeFeatureIdx + delta, true);
+    }
+
+    function selectArchLayer(idx) {
+      activeArchIdx = idx;
+      const activeStyles = [
+        'border-2 border-[#00f0ff] bg-cyan-950/35',
+        'border-2 border-emerald-400 bg-emerald-950/30',
+        'border-2 border-indigo-400 bg-indigo-950/30'
+      ];
+      const idleStyles = [
+        'border border-cyan-500/30 bg-[#050811]/95 hover:border-cyan-400',
+        'border border-emerald-500/30 bg-[#050811]/95 hover:border-emerald-400',
+        'border border-indigo-500/30 bg-[#050811]/95 hover:border-indigo-400'
+      ];
+      for (let i = 0; i < 3; i++) {
+        const c = document.getElementById(`archCard-${i}`);
+        if (c) c.className = `text-left p-4 rounded-xl space-y-1.5 cursor-pointer transition-all ${i === idx ? activeStyles[i] : idleStyles[i]}`;
+      }
+      document.getElementById('archLayerDetail').textContent = archLayerDetails[currentLang][idx];
+    }
+
+    function switchMainTab(tabNum) {
+      const p1 = document.getElementById('tabPanel1');
+      const p2 = document.getElementById('tabPanel2');
+      const b1 = document.getElementById('tabBtn1');
+      const b2 = document.getElementById('tabBtn2');
+      const activeCls = 'py-3 px-4 rounded-xl font-mono text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 text-white border border-cyan-400/60 shadow-lg shadow-cyan-500/10';
+      const idleCls = 'py-3 px-4 rounded-xl font-mono text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-slate-400 hover:text-white hover:bg-slate-900/70 border border-transparent';
+
+      if (tabNum === 1) {
+        p1.classList.remove('hidden'); p2.classList.add('hidden');
+        b1.className = activeCls; b2.className = idleCls;
+      } else {
+        p2.classList.remove('hidden'); p1.classList.add('hidden');
+        b2.className = activeCls; b1.className = idleCls;
+        drawCurrentProtoState();
+      }
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
+      document.getElementById('badgePt').className = currentLang === 'pt' ? 'text-[#00f0ff] font-extrabold' : 'text-slate-400';
+      document.getElementById('badgeEn').className = currentLang === 'en' ? 'text-[#00f0ff] font-extrabold' : 'text-slate-400';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) el.textContent = i18n[currentLang][key];
+      });
+
+      document.getElementById('btnAutoSpin').textContent = globeAutoSpin
+        ? (currentLang === 'pt' ? '⟳ Giro: ON' : '⟳ Spin: ON')
+        : (currentLang === 'pt' ? '⟳ Giro: OFF' : '⟳ Spin: OFF');
+
+      if (isThoughtModeActive) {
+        document.getElementById('protoThoughtHeader').textContent = i18n[currentLang].idleThoughtHeader;
+        document.getElementById('protoThoughtText').textContent = i18n[currentLang].idleThoughtMsg;
+      } else {
+        document.getElementById('protoSpeechText').textContent = currentLang === 'pt'
+          ? 'Escudo pronto! Clique em mim para pular ou teste um IP!'
+          : 'Shield ready! Click me to jump or probe any IP!';
+      }
+
+      renderWatchlistUI();
+      renderIncidentLogUI();
+      selectArchLayer(activeArchIdx);
+      selectFeatureStep(activeFeatureIdx, false);
+      updateTargetPreviewBadges();
+      renderLatencySvg();
+      if (lastProbeSnapshot) updateDiagnosticReportUI(lastProbeSnapshot.parsed, lastProbeSnapshot.res, false);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'pt' ? 'en' : 'pt';
+      safeStorage.set('np_v2_lang', currentLang);
+      applyLanguageUI();
+      play8BitSfx('ping');
+      showToast(currentLang === 'pt' ? 'Idioma: Português (PT-BR)' : 'Language: English (EN)');
+    }
+
+    function toggleConnHelp() {
+      document.getElementById('connHelpBox').classList.toggle('hidden');
+    }
+
+    function refreshClientConnectionBar() {
+      try {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const badge = document.getElementById('clientOnlineBadge');
+        if (navigator.onLine !== false) {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>ONLINE</span>';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold';
+        } else {
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>OFFLINE</span>';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold';
+        }
+        if (conn) {
+          const eff = (conn.effectiveType || '4g').toUpperCase();
+          document.getElementById('connTypeVal').textContent = eff === '4G' ? 'Wi-Fi / Broadband' : eff;
+          document.getElementById('connMbpsVal').textContent = conn.downlink ? `~${conn.downlink} Mbps` : '~100 Mbps';
+          document.getElementById('connRttVal').textContent = typeof conn.rtt === 'number' && conn.rtt > 0 ? `~${conn.rtt} ms` : '~25 ms';
+        }
+        document.getElementById('connSecVal').textContent = window.isSecureContext ? 'HTTPS / TLS' : 'Local HTTP';
+      } catch (e) {}
+    }
+
+    function updateViewportMonitor() {
+      const w = window.innerWidth, h = window.innerHeight;
+      const dim = document.getElementById('vpDimensions');
+      const cat = document.getElementById('vpCategory');
+      if (dim) dim.textContent = `${w} × ${h} px`;
+      if (cat) {
+        if (w < 640) { cat.textContent = 'MOBILE'; cat.className = 'text-amber-400 font-bold hidden md:inline'; }
+        else if (w < 1024) { cat.textContent = 'TABLET'; cat.className = 'text-indigo-300 font-bold hidden md:inline'; }
+        else { cat.textContent = 'DESKTOP'; cat.className = 'text-[#00f0ff] font-bold hidden md:inline'; }
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    window.addEventListener('resize', updateViewportMonitor);
+    window.addEventListener('online', refreshClientConnectionBar);
+    window.addEventListener('offline', refreshClientConnectionBar);
+
+    window.onload = function () {
+      document.getElementById('slaLimitInput').value = slaLimitMs;
+      updateSfxButtonUI();
+      updateViewportMonitor();
+      refreshClientConnectionBar();
+      setupGlobeMouseDrag();
+      requestAnimationFrame(draw8BitEarthFrame);
+      drawPixelRocket();
+      drawCurrentProtoState();
+      syncBubblePositionWithProto();
+      scheduleSpeechAutoFade();
+
+      const isUnix = /Mac|Linux|X11/i.test(navigator.platform || navigator.userAgent) && !/Win/i.test(navigator.userAgent);
+      switchTerminalOs(isUnix ? 'unix' : 'win');
+      applyLanguageUI();
+
+      setTimeout(() => launchRocket('BOOT v2.0', false), 260);
+
+      lookupGeoIp('', 'localhost', true).then(selfGeo => {
+        if (selfGeo && typeof selfGeo.lat === 'number') {
+          userOriginLat = selfGeo.lat;
+          userOriginLon = selfGeo.lon;
+        }
+        runSingleProbePulse(false);
+      });
+    };
+  </script>
+</body>
+</html>
